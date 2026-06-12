@@ -12,7 +12,7 @@ anagrafica_cdc <- readRDS(here("tautapp","anagrafica_cdc.rds"))
 
 kpi_accettazioni_in_adj <- readRDS(here("tautapp","kpi_accettazioni_in_adj.rds"))
 
- df_app <- readRDS(here("tautapp", "df_app.RDS"))
+df_app <- readRDS(here("tautapp", "df_app.RDS"))
 
 
 # =====================================================

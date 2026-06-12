@@ -947,9 +947,9 @@ sintesi_esame_mc
 
 
 
-
+# =============================================================================
 ## CODICI PER DIAGNOSTICA RISULTATI CDC DALL'APP
-
+# =============================================================================
 
 library(dplyr)
 library(stringr)
@@ -962,6 +962,7 @@ library(readr)
 # =====================================================
 
 # CDC/livello da analizzare
+
 cdc_focus <- "Sede Territoriale di Bergamo"
 
 # Periodo di analisi
@@ -989,6 +990,41 @@ soglia_firma <- 1
 # 1. DATASET ACCETTAZIONI DEL CDC
 # =====================================================
 
+# dataset input =======================================
+
+kpi_accettazioni_in_adj <- readRDS(here("tautapp", "kpi_accettazioni_in_adj.rds"))
+
+anagrafica_cdc <- readRDS(here("tautapp", "anagrafica_cdc.rds"))
+
+
+kpi_accettazioni_in_adj <- kpi_accettazioni_in_adj %>%
+  mutate(
+    data_acc = converti_data(data_acc),
+    data_rdp = converti_data(data_rdp),
+    
+    settore = as.character(settore),
+    cdc_accettante = as.character(cdc_accettante),
+    tipo_accettazione = as.character(tipo_accettazione),
+    
+    tempo_attesa_utente = as.numeric(tempo_attesa_utente),
+    tecnico_atteso_mediano = as.numeric(tecnico_atteso_mediano),
+    tecnico_atteso_p75 = as.numeric(tecnico_atteso_p75),
+    tecnico_atteso_p90 = as.numeric(tecnico_atteso_p90),
+    tecnico_effettivo_max = as.numeric(tecnico_effettivo_max)
+  ) %>%
+  left_join(
+    anagrafica_cdc,
+    by = c("cdc_accettante" = "cdc")
+  ) %>%
+  mutate(
+    nome_cdc = if_else(is.na(nome_cdc), cdc_accettante, nome_cdc),
+    struttura_complessa = if_else(is.na(struttura_complessa), "Non classificato", struttura_complessa),
+    dipartimento = if_else(is.na(dipartimento), "Non classificato", dipartimento)
+  )
+
+
+
+
 acc_cdc <- kpi_accettazioni_in_adj  |> 
   mutate(
     data_acc = as.Date(data_acc),
@@ -1005,6 +1041,8 @@ acc_cdc <- kpi_accettazioni_in_adj  |>
     data_acc <= periodo_fine,
     nome_cdc == cdc_focus
   )
+
+
 
 # =====================================================
 # 2. VERIFICA DEL VALORE CHE COMPARE NELL'APP
