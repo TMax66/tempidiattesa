@@ -17,7 +17,7 @@ con <- DBI::dbConnect(dbDriver("PostgreSQL"),
 query_darwin <- "Select * from ute_darwin_vm01"
 darwin <- dbGetQuery(con, query_darwin)
 
-saveRDS(darwin, "darwin0306.RDS")
+saveRDS(darwin, "darwin0607.RDS")
 
 cdc <- DBI::dbReadTable(con, 'ute_treenode_cdc_vm03')
 
@@ -35,7 +35,7 @@ esame_da_escludere <- c("Motivi di riemissione del Rapporto di Prova",
                         "Motivi di mancata esecuzione di prove richieste")
 
 
-readRDS("darwin0306.RDS") |> 
+readRDS("darwin0607.RDS") |> 
   mutate(cdc_erogante = cdc_cod) |> 
   
   mutate(
@@ -283,7 +283,7 @@ kpi_accettazioni <- df_app %>%
   )
 
 
-saveRDS(kpi_accettazioni, here("tautapp", "kpi_accettazioni.RDS"))
+saveRDS(kpi_accettazioni, here("tautapp", "kpi_accettazioni.rds"))
 
 
 # =====================================================
