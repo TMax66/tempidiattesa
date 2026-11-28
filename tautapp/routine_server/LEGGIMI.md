@@ -1,6 +1,17 @@
 # Routine giornaliera dei dati dell'app TAUT: guida passo passo
 
-**Stato: proposta del 28/11/2026, non ancora installata.** Ricalca la routine dell'app-coge
+**Stato: installata il 28/11/2026.**
+- **Ricevitore:** su rshiny02, cron ogni 5 minuti.
+- **App:** in `shiny_app/tauttest/`.
+- **Immagine:** `taut/monitoraggio:1`, costruita su SI-Rshiny-psn.
+- **Primo lancio a mano (17:21 UTC):**
+  - durata 80 secondi in tutto, di cui 39 di estrazione;
+  - 2.188.645 righe, vista C4H aggiornata al 27/11;
+  - percentuali identiche a quelle del PC;
+  - consegnato e installato in `tauttest`.
+- **Da fare:** il cron delle 05:30 UTC (parte D) e la pubblicazione in `taut`.
+
+Ricalca la routine dell'app-coge
 (`BUDGET/app/routine_server/`, attiva dal 26/11/2026): stessi server, stessa chiave, stessa casella di consegna, stesse
 correzioni. Le procedure generali (PuTTY, FileZilla, permessi, cron, Docker) sono in
 `_MANUALI/fondamenti/04_server.md`.
@@ -183,7 +194,8 @@ bash codice/tautapp/routine_server/lancia_taut.sh
 cat log/ultimo_lancio.txt
 ```
 
-- Il prompt torna da solo. Sul PC l'estrazione dura circa 5 minuti; sul server annota il tempo.
+- Il prompt torna da solo. Sul server il lancio dura circa 80 secondi, contro i 5 minuti del PC.
+- FileZilla può caricare `taut-monitoraggio` direttamente nella cartella di `/tmp`, senza `1_mittente`. Va bene lo stesso: cambia solo il percorso del `cp`. Se il file nascosto `codice/.here` non è arrivato, crealo con `touch codice/.here`.
 - `ultimo_lancio.txt` deve dire `OK (container: codice 0)`.
 
 In ogni caso guarda il dettaglio:

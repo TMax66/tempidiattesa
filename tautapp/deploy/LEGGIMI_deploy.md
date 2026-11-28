@@ -1,11 +1,11 @@
 # App TAUT di monitoraggio: pubblicazione su rshiny02
 
-**Stato: proposta del 28/11/2026, non ancora collaudata sul server.** Lo schema è quello dell'app-coge
+**Stato: `tauttest` installata il 28/11/2026, `taut` (produzione) ancora da pubblicare.** Lo schema è quello dell'app-coge
 (`BUDGET/docs/manuale_operativo/`, capitolo 4) e di PRISMA (`PRISMA/deploy/LEGGIMI_deploy.md`).
 
 ## Cartelle sul server
 
-Shiny Server (open source, nel container Docker `invisiblefarm-shiny-t`) su rshiny02 (10.210.11.24):
+Shiny Server (open source, nel container Docker `invisiblefarm-shiny`; la cartella sul disco si chiama invece `invisiblefarm-shiny-t`) su rshiny02 (10.210.11.24):
 
 | Cartella | Indirizzo | Uso |
 |---|---|---|
@@ -30,7 +30,7 @@ L'app non ha database, credenziali o file scritti a runtime: basta leggere `dati
    rshiny02 (root):
 
    ```
-   docker exec invisiblefarm-shiny-t R -q -e "for (p in c('shiny','bslib','data.table','ggplot2','DT')) cat(p, tryCatch(as.character(packageVersion(p)), error = function(e) 'MANCA'), '\n')"
+   docker exec invisiblefarm-shiny R -q -e "for (p in c('shiny','bslib','data.table','ggplot2','DT')) cat(p, tryCatch(as.character(packageVersion(p)), error = function(e) 'MANCA'), '\n')"
    ```
 
    Se ne manca uno, non installarlo nel container a mano: si perderebbe al primo aggiornamento dell'immagine (vedi la
