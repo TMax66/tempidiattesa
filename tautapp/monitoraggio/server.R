@@ -117,10 +117,10 @@ function(input, output, session) {
   # livello solo con almeno MIN_CASI_LIVELLO casi.
   livello_target <- function(quota, n) {
     fifelse(n < MIN_CASI_LIVELLO, "Casi insufficienti",
-            fifelse(quota >= 95, "Traguardo", fifelse(quota >= 90, "Atteso",
-                                                      fifelse(quota >= 85, "Attenzione", "Sotto"))))
+            fifelse(quota >= 95, "Oltre l'obiettivo", fifelse(quota >= 90, "Obiettivo raggiunto",
+                                                      fifelse(quota >= 85, "Vicino all'obiettivo", "Sotto l'obiettivo"))))
   }
-  CLASSE_LIVELLO <- c(Traguardo = "ok", Atteso = "ok", Attenzione = "at", Sotto = "no", `Casi insufficienti` = "na")
+  CLASSE_LIVELLO <- c(`Oltre l'obiettivo` = "ok", `Obiettivo raggiunto` = "ok", `Vicino all'obiettivo` = "at", `Sotto l'obiettivo` = "no", `Casi insufficienti` = "na")
   badge <- function(l) span(class = paste("liv", CLASSE_LIVELLO[[l]]), l)
   quota_entro <- function(tempo, soglia) {
     soglia <- rep_len(soglia, length(tempo))
@@ -471,7 +471,7 @@ function(input, output, session) {
   output$grafico_andamento <- renderPlot({
     if (carta_attiva()) {
       s <- serie_carta()
-      rif <- data.frame(y = c(95, 90), etichetta = c("Traguardo 95%", "Atteso 90%"))
+      rif <- data.frame(y = c(95, 90), etichetta = c("Oltre l'obiettivo 95%", "Obiettivo 90%"))
       y_min <- floor(min(c(s$quota[!s$provvisorio], s$limite_inf, 85), na.rm = TRUE) / 5) * 5
       g <- ggplot(s, aes(periodo, quota, colour = colore))
       g <- area_provvisoria(g, s)
@@ -512,7 +512,7 @@ function(input, output, session) {
       s <- serie_carta()
       centri <- unique(s[, .(breve, centro, fattore)])
       note <- c(note, list(
-        "Carta di controllo per proporzioni (carta p). Ogni punto è la quota di casi del periodo chiusi entro la soglia proposta. La linea tratteggiata colorata è la quota complessiva della selezione nei periodi interi; la fascia sono i limiti a tre errori standard, che si allargano quando i casi sono pochi. Quando i casi sono molti (un dipartimento, l'Istituto) i limiti sono allargati con la correzione di Laney (carta p'), perché la quota varia anche per la diversa composizione di laboratori ed esami da un periodo all'altro. Un punto fuori dalla fascia (cerchiato) segnala un periodo che si discosta più di quanto spieghi il caso: è da guardare, non è un giudizio. Le linee punteggiate grigie sono i livelli della proposta: Atteso 90%, Traguardo 95%.",
+        "Carta di controllo per proporzioni (carta p). Ogni punto è la quota di casi del periodo chiusi entro la soglia proposta. La linea tratteggiata colorata è la quota complessiva della selezione nei periodi interi; la fascia sono i limiti a tre errori standard, che si allargano quando i casi sono pochi. Quando i casi sono molti (un dipartimento, l'Istituto) i limiti sono allargati con la correzione di Laney (carta p'), perché la quota varia anche per la diversa composizione di laboratori ed esami da un periodo all'altro. Un punto fuori dalla fascia (cerchiato) segnala un periodo che si discosta più di quanto spieghi il caso: è da guardare, non è un giudizio. Le linee punteggiate grigie sono i livelli della proposta: obiettivo 90%, oltre l'obiettivo 95%.",
         sprintf("Punti vuoti: periodi con meno di %s casi, senza limiti. Linea centrale: %s.", MIN_CASI_LIVELLO,
                 paste(sprintf("%s %s%s", centri$breve, perc(centri$centro),
                       ifelse(centri$fattore >= 1.05, sprintf(" (limiti allargati di %s volte)", num(centri$fattore, 1)), "")), collapse = "; ")),
@@ -1077,7 +1077,7 @@ function(input, output, session) {
         if (HA_SOGLIE) tags$li(tags$b("Proposta di target (ipotesi tecnica, non decisa dalla Direzione): "),
           sprintf("ogni soglia è il tempo entro cui l'Istituto compie un tratto nel 90%% dei casi, stimato sulle accettazioni consolidate del 2026 (per i tratti che usano le date di invio e di presa in carico, solo dal 27/07/2026, quando queste date sono complete) e arrotondato al giorno intero, senza margine. Ogni centro di costo è giudicato sul tratto che governa. Accettazioni IN: attesa intera, con la soglia della singola accettazione (la più lunga fra quelle degli esami richiesti): le soglie cambiano da un centro all'altro perché tengono conto del tipo di esami. Accettazioni OUT: dalla consegna all'invio entro %s giorni e dal rientro del risultato al Rapporto di Prova entro %s giorni; l'attesa intera OUT è un esito di rete e non è attribuita a un solo centro. OUT chiuse da un esame interno in parallelo: come gli IN, con la soglia dei soli esami interni. Esami eseguiti per altre strutture: dalla presa in carico alla fine dell'analisi, con la soglia dell'esame; il trasferimento ha un riferimento di Istituto di %s giorni, solo informativo.", SOGLIA_INVIO, SOGLIA_RDP, RIFERIMENTO_TRASFERIMENTO)),
         if (HA_SOGLIE) tags$li(tags$b("Livelli: "),
-          sprintf("traguardo con almeno il 95%% entro soglia, livello atteso dal 90%%, attenzione dall'85%%, sotto l'85%% sotto. Il livello non è mostrato con meno di %s casi. Le quote si calcolano sulle sole accettazioni consolidate del periodo selezionato e con una soglia; gli esami eseguiti per altri con meno di 30 casi dal 27/07/2026 non hanno soglia.", MIN_CASI_LIVELLO)),
+          sprintf("obiettivo raggiunto con almeno il 90%% entro soglia, cioè lavorando come la norma dell'Istituto; oltre l'obiettivo con almeno il 95%% (livello sfidante); vicino all'obiettivo dall'85%%; sotto l'obiettivo sotto l'85%%. Il livello non è mostrato con meno di %s casi. Le quote si calcolano sulle sole accettazioni consolidate del periodo selezionato e con una soglia; gli esami eseguiti per altri con meno di 30 casi dal 27/07/2026 non hanno soglia.", MIN_CASI_LIVELLO)),
         if (HA_SOGLIE) tags$li(tags$b("Avvertenze sulla proposta: "),
           "le soglie sono stimate sugli stessi dati che giudicano, quindi la quota dell'Istituto sta vicino al 90% per costruzione: conta il confronto fra centri. Per gli esami eseguiti da un solo laboratorio (centri chimici) la soglia coincide con i tempi di quel laboratorio. I laboratori dietro uno sportello di reparto non hanno un indicatore proprio come chi accetta: vale quello dello sportello. L'indicatore di chi esegue per altri oggi distingue poco fra i centri e si basa su quattro mesi di dati.")
         else tags$li(tags$b("Nessun target: "), "questa versione descrive i tempi e non contiene soglie né obiettivi.")
