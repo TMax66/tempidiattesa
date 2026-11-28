@@ -9,7 +9,8 @@
   - 2.188.645 righe, vista C4H aggiornata al 27/11;
   - percentuali identiche a quelle del PC;
   - consegnato e installato in `tauttest`.
-- **Da fare:** il cron delle 05:30 UTC (parte D) e la pubblicazione in `taut`.
+- **Cron delle 05:30 UTC (parte D):** attivato il 28/11. La prima mattina da verificare è il 29/11.
+- **Da fare:** la pubblicazione in `taut`.
 
 Ricalca la routine dell'app-coge
 (`BUDGET/app/routine_server/`, attiva dal 26/11/2026): stessi server, stessa chiave, stessa casella di consegna, stesse
