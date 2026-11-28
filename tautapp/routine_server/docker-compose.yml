@@ -1,0 +1,26 @@
+# CONTENITORE DELLA ROUTINE GIORNALIERA DELL'APP TAUT (server di estrazione SI-Rshiny-psn). Proposta del 28/11/2026.
+# Cartella del progetto sul server: /media/dati/ivf/docker/taut-monitoraggio/ (accanto a prisma-archivio/,
+# datamart-controlli/ e app-monitoraggio/, indipendente). Modello: BUDGET/app/routine_server/docker-compose.yml.
+#
+# Non resta acceso: lo lancia "docker compose run --rm" lo script lancia_taut.sh (cron di root) e finisce quando
+# estrazione e soglie hanno finito (sul PC circa 5 minuti, quasi tutti di estrazione).
+#
+# Segreti (host, utente e password di C4H): nel file .env accanto a questo (NON nel repository; modello: env.esempio).
+# Sono le stesse righe C4H_* dei controlli del datamart e dell'app-coge; lancia_taut.sh le passa a etl_taut.R come
+# TAUT_PG_*.
+# Il codice (codice/) e' montato in scrittura solo perche' gli script scrivono i loro risultati dentro il progetto:
+# codice/tautapp/monitoraggio/dati/ e codice/tautapp/metodo-target/dati/.
+services:
+  taut-monitoraggio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: taut/monitoraggio:1
+    container_name: taut_monitoraggio
+    env_file: .env
+    environment:
+      TZ: Europe/Rome
+    mem_limit: 6g                           # l'ETL tiene in memoria l'intera estrazione dal 2025 (alcuni milioni di righe)
+    working_dir: /app
+    volumes:
+      - ./codice:/app                       # .here, tautapp/monitoraggio/, tautapp/metodo-target/, tautapp/routine_server/
