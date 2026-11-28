@@ -1,0 +1,221 @@
+# Decisioni del 27/11/2026: nessuna soglia descrittiva unica; nel
+# pomeriggio l'utente ha deciso di mostrare la proposta di target per
+# tratto governato (soglie sui dati 2026, vedi global.R); filtro per ruolo del
+# centro di costo; niente filtro settore né struttura complessa; pagina
+# Andamento con la carta di controllo sulla proposta; la pagina "Ruoli del
+# laboratorio" è assorbita dal filtro Ruolo.
+
+filtri <- sidebar(
+  width = 320,
+  title = "Filtri",
+  dateRangeInput(
+    "periodo", "Periodo di consegna",
+    start = DATA_MIN, end = DATA_CONSOLIDATA,
+    min = DATA_MIN, max = DATA_MAX,
+    format = "dd/mm/yyyy", language = "it", separator = " – ", weekstart = 1
+  ),
+  helpText(sprintf(
+    "Campioni consegnati dal %s. Dati consolidati fino al %s: le accettazioni più recenti sono incomplete, perché nella fonte entrano solo a Rapporto di Prova emesso.",
+    data_it(DATA_MIN), data_it(DATA_CONSOLIDATA)
+  )),
+  selectizeInput("dipartimento", "Dipartimento", choices = NULL, multiple = TRUE,
+                 options = list(placeholder = "Tutti")),
+  selectizeInput("cdc", "Centro di costo", choices = NULL, multiple = TRUE,
+                 options = list(placeholder = "Tutti")),
+  radioButtons("ruolo", "Ruolo", choices = c(
+    "Accetta i campioni" = "accetta",
+    "Esegue esami per altre strutture" = "esegue"
+  )),
+  uiOutput("spiega_ruolo")
+)
+
+# Pagina Andamento: nascosta la mattina del 27/11/2026 insieme alla soglia
+# unica, rimostrata la sera (utente) con la carta di controllo sulla quota
+# entro la soglia proposta, per ogni tratto governato.
+pagina_andamento <- nav_panel(
+  "Andamento",
+  layout_columns(
+    col_widths = c(3, 5),
+    radioButtons("passo", "Periodo", choices = c("Settimana" = "settimana", "Mese" = "mese_data"), inline = TRUE),
+    selectInput("misura", "Misura", choices = c(
+      if (HA_SOGLIE) c("Quota entro la soglia proposta: carta di controllo" = "entro_soglia"),
+      "Mediana (giorni lavorativi)" = "mediana",
+      "90° percentile (giorni lavorativi)" = "p90",
+      "Numero di casi" = "casi"
+    ), width = "100%")
+  ),
+  card(
+    card_header(textOutput("titolo_andamento")),
+    plotOutput("grafico_andamento", height = 560),
+    card_footer(uiOutput("nota_andamento"))
+  ),
+  card(card_header("Serie"), DTOutput("tabella_andamento"))
+)
+
+ACCETTA <- "input.ruolo == 'accetta'"
+ESEGUE <- "input.ruolo == 'esegue'"
+
+page_navbar(
+  id = "pagina",
+  title = tagList(tags$i(class = "marchio"), "Tempi di attesa"),
+  window_title = "Tempo di attesa dell'utenza – Monitoraggio",
+  theme = bs_theme(version = 5, primary = "#3a55a4"),
+  sidebar = filtri,
+  fillable = FALSE,
+  header = tagList(
+    tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "taut.css")),
+    # indicatore di calcolo in corso (rotella sugli output, barra in alto)
+    if (exists("useBusyIndicators", asNamespace("shiny"))) shiny::useBusyIndicators(),
+    div(class = "stato",
+        span(span(class = "pallino verde"), "Monitoraggio del tempo di attesa dell'utenza"),
+        span("Attesa dalla ", tags$b("consegna"), " al Rapporto di Prova"),
+        span("Consegne dal ", tags$b(data_it(DATA_MIN))),
+        span("Dati aggiornati al ", tags$b(data_it(meta$data_dati))),
+        span("Consolidati fino al ", tags$b(data_it(DATA_CONSOLIDATA))),
+        span(span(class = "pallino giallo"),
+             if (HA_SOGLIE) "Target: proposta tecnica sui dati 2026, non decisa dalla Direzione" else "Solo monitoraggio: nessun target"))
+  ),
+  footer = div(class = "piede", "IZSLER · Controllo di gestione"),
+
+  nav_panel(
+    "Quadro generale",
+    uiOutput("avviso_provvisori"),
+    uiOutput("avviso_selezione"),
+    conditionalPanel(
+      ACCETTA,
+      uiOutput("box_sintesi"),
+      card(
+        card_header("Distribuzione del tempo di attesa"),
+        plotOutput("grafico_distribuzione", height = 320),
+        card_footer("Quota di accettazioni per giorni lavorativi di attesa. L'ultima barra raccoglie le attese oltre 15 giorni.")
+      ),
+      card(
+        card_header(
+          div(class = "d-flex justify-content-between align-items-center",
+              "Confronto per livello organizzativo",
+              selectInput("livello", NULL, choices = LIVELLI, selected = "nome_cdc", width = "220px"))
+        ),
+        DTOutput("tabella_livello")
+      )
+    ),
+    conditionalPanel(
+      ESEGUE,
+      uiOutput("box_sintesi_esegue"),
+      card(
+        card_header("Distribuzione del tempo dalla presa in carico alla fine dell'analisi"),
+        plotOutput("grafico_distribuzione_esegue", height = 320),
+        card_footer("Quota di esami ricevuti per giorni lavorativi fra la presa in carico del campione e la fine dell'analisi. Solo gli esami con la data di presa in carico registrata. L'ultima barra raccoglie gli esami oltre 15 giorni.")
+      ),
+      card(
+        card_header(
+          div(class = "d-flex justify-content-between align-items-center",
+              "Confronto per livello organizzativo",
+              selectInput("livello_esegue", NULL, choices = LIVELLI, selected = "nome_cdc", width = "220px"))
+        ),
+        DTOutput("tabella_livello_esegue")
+      )
+    )
+  ),
+
+  pagina_andamento,
+
+  nav_panel(
+    "Fasi",
+    conditionalPanel(
+      ACCETTA,
+      card(
+        card_header("Dove si forma l'attesa"),
+        plotOutput("grafico_fasi", height = 220),
+        tableOutput("tabella_fasi"),
+        card_footer("Fasi dell'esame che chiude per ultimo l'accettazione: dalla consegna alla registrazione dell'accettazione, prima dell'analisi (accettazione → inizio), analisi (inizio → fine), dopo l'analisi (fine → Rapporto di Prova). Il grafico mostra i giorni medi, che sommati danno l'attesa media; la tabella mostra mediana e 90° percentile.")
+      ),
+      card(
+        card_header("Dalla consegna alla registrazione"),
+        uiOutput("nota_consegna"),
+        layout_columns(
+          col_widths = c(4, 8),
+          plotOutput("grafico_consegna", height = 300),
+          DTOutput("tabella_consegna")
+        ),
+        card_footer("Un campione consegnato quando l'accettazione è chiusa viene registrato il primo giorno utile: per l'utente l'attesa comincia alla consegna. I giorni sono lavorativi: una consegna del venerdì registrata il lunedì conta 1.")
+      ),
+      card(
+        card_header("Accettazioni IN: dalla consegna al Rapporto di Prova"),
+        uiOutput("nota_in"),
+        plotOutput("grafico_fasi_in", height = 170),
+        tableOutput("tabella_fasi_in"),
+        card_footer("Catena: consegna → accettazione → programmazione → inizio analisi → fine analisi → Rapporto di Prova, lungo l'esame che chiude per ultimo.")
+      ),
+      conditionalPanel(
+        "output.ha_sportello",
+        card(
+          card_header("Accettazioni degli sportelli di reparto: chi esegue gli esami"),
+          uiOutput("nota_sportello"),
+          DTOutput("tabella_sportello"),
+          card_footer("Ogni accettazione resta dello sportello che l'ha registrata. Colonne sull'accettazione (accettazioni che chiude, attesa): ogni accettazione è contata una volta, nel laboratorio che esegue l'esame che finisce per ultimo, e l'attesa è quella intera dell'utente. Colonne sugli esami (programmazione → inizio, analisi): tempi degli esami eseguiti da quel laboratorio, che non si sommano all'attesa. \"Altre strutture\": esami inviati fuori dal reparto (accettazioni OUT).")
+        )
+      ),
+      card(
+        card_header("Accettazioni OUT: chi chiude l'accettazione"),
+        uiOutput("nota_out_chiusura"),
+        tableOutput("tabella_out_chiusura"),
+        card_footer("Un'accettazione è OUT se almeno un esame è eseguito da un'altra struttura, ma l'attesa la decide l'esame che finisce per ultimo. Esterno: l'ultimo esame a finire è eseguito altrove (anche quando interno ed esterno finiscono lo stesso giorno). Interno in parallelo: l'ultimo a finire è interno ed era già iniziato prima della fine dell'ultimo esame esterno; l'attesa dipende da chi accetta. Interno dopo l'esterno: l'ultimo a finire è interno ed è iniziato dopo la fine dell'ultimo esame esterno, ad esempio un antibiogramma dopo l'identificazione. La classificazione IN e OUT non cambia.")
+      ),
+      card(
+        card_header("Accettazioni OUT: percorso del campione"),
+        uiOutput("nota_out"),
+        plotOutput("grafico_fasi_out", height = 210),
+        tableOutput("tabella_fasi_out"),
+        div(class = "d-flex align-items-center gap-3",
+            "Dettaglio per",
+            radioButtons("out_per", NULL, inline = TRUE,
+                         choices = c("centro di costo che accetta" = "nome_cdc", "centro di costo che esegue" = "erogante"))),
+        DTOutput("tabella_out_cdc")
+      ),
+      card(
+        card_header(
+          div(class = "d-flex justify-content-between align-items-center",
+              "Esami che chiudono per ultimi l'accettazione",
+              radioButtons("tipo_esami", NULL, choices = c("IN", "OUT"), selected = "OUT", inline = TRUE))
+        ),
+        DTOutput("tabella_esami")
+      )
+    ),
+    conditionalPanel(
+      ESEGUE,
+      card(
+        card_header("Esami eseguiti per altre strutture: tratti del percorso"),
+        uiOutput("nota_esegue"),
+        plotOutput("grafico_fasi_esegue", height = 170),
+        tableOutput("tabella_fasi_esegue"),
+        card_footer("Tratti dell'esame ricevuto: trasferimento (dall'invio alla presa in carico, registrata da chi riceve), sosta prima dell'analisi (dalla presa in carico all'inizio) e analisi. Il tratto governato da chi esegue va dalla presa in carico alla fine dell'analisi. La data in cui chi esegue valida il risultato non è disponibile: il tratto fra la fine dell'analisi e il Rapporto di Prova non è attribuibile a un solo laboratorio.")
+      ),
+      card(
+        card_header("Dettaglio per centro di costo che invia"),
+        DTOutput("tabella_esegue_invianti")
+      ),
+      card(
+        card_header("Esami più frequenti"),
+        DTOutput("tabella_esegue_esami")
+      )
+    )
+  ),
+
+  nav_panel(
+    "Metodo",
+    card(
+      card_header("Che cosa si misura"),
+      uiOutput("testo_metodo")
+    ),
+    card(
+      card_header("Quanto pesa ciascun ruolo, per centro di costo"),
+      DTOutput("tabella_ruoli"),
+      card_footer("Periodo selezionato. Gli sportelli di reparto accettano per i laboratori del reparto e non eseguono esami. I centri con una quota alta di esami ricevuti da altri lavorano soprattutto per altre strutture: per loro il ruolo da guardare è \"Esegue esami per altre strutture\".")
+    ),
+    layout_columns(
+      card(card_header("Accettazioni considerate"), tableOutput("tabella_meta_acc")),
+      card(card_header("Accettazioni escluse e motivo"), tableOutput("tabella_meta_escl")),
+      card(card_header("Da quale data parte l'attesa"), tableOutput("tabella_meta_inizio"))
+    )
+  )
+)
