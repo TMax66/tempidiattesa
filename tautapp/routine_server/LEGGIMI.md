@@ -9,7 +9,7 @@
   - 2.188.645 righe, vista C4H aggiornata al 27/11;
   - percentuali identiche a quelle del PC;
   - consegnato e installato in `tauttest`.
-- **Cron delle 05:30 UTC (parte D):** attivato il 28/11. La prima mattina da verificare è il 29/11.
+- **Cron delle 05:30 UTC (parte D):** attivato il 28/11. Il 29/11 (domenica) l'app mostrava ancora il 27/11, ma è normale: la vista C4H non si aggiorna nel fine settimana (sezione 6). Il primo controllo che dice qualcosa è lunedì 30/11, quando l'app deve mostrare il 30/11.
 - **Da fare:** la pubblicazione in `taut`.
 
 Ricalca la routine dell'app-coge
@@ -263,7 +263,12 @@ le app.
 
 ## 6. Ogni mattina: come controllare
 
-Apri l'app: la data dei dati deve essere di oggi o di ieri. Se è più vecchia, sul server di estrazione:
+Apri l'app. La data "Dati aggiornati al" non è il giorno dell'estrazione ma l'ultimo aggiornamento della vista C4H
+(`max(updated)` di `ute_darwin_vm01`), che si carica verso le 02:45 solo dal lunedì al venerdì. Quindi dal lunedì al venerdì la data deve essere di oggi;
+sabato e domenica resta quella di venerdì, ed è normale.
+
+La verifica del 29/11 (domenica) mostrava il 27/11: era corretta, perché la vista non si aggiornava dal 27/11 alle
+02:44. Se la data è più vecchia del previsto, sul server di estrazione:
 
 ```
 cat /media/dati/ivf/docker/taut-monitoraggio/log/ultimo_lancio.txt
