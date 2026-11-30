@@ -159,11 +159,9 @@ function(input, output, session) {
         div(class = "t", "Attesa entro la soglia dell'accettazione · proposta"),
         div(class = "riga", span(class = "v", if (q$n) perc(q$quota) else "–"),
             if (q$n) badge(livello_target(q$quota, q$n))),
-        div(class = "nota", {
-          ms <- quant(i$soglia_attesa, 0.5)
-          sprintf("Soglia secondo gli esami richiesti (mediana %s %s) · %s accettazioni consolidate",
-                  num(ms), if (isTRUE(ms == 1)) "giorno" else "giorni", num(q$n))
-        }))
+        div(class = "nota",
+            sprintf("Ogni accettazione ha la sua soglia, secondo gli esami richiesti (da 1 a oltre 15 giorni) · %s accettazioni consolidate",
+                    num(q$n))))
   }
 
   target_out <- function(dc) {
