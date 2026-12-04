@@ -110,11 +110,12 @@ const PERIODO = "consegne dal 27/07 al 13/10/2026, accettazioni consolidate";
     ["I cinque dipartimenti a confronto", "dipartimenti"],
     ["Un dipartimento alla volta", "dipartimenti"],
     ["Una data prevista per l'utente", "novità"],
+    ["Dall'indicatore alla singola accettazione", "novità"],
     ["Che cosa i dati non dicono ancora", "limiti"],
     ["Che cosa chiediamo ai Dipartimenti", ""],
   ];
   righe.forEach((r, i) => {
-    const y = 2.3 + i * 0.47;
+    const y = 2.25 + i * 0.42;
     const ultima = i === righe.length - 1;
     s.addShape(pres.shapes.OVAL, { x: 0.6, y: y + 0.04, w: 0.36, h: 0.36, fill: { color: ultima ? BLU : VERDE }, line: { type: "none" } });
     T(s, String(i + 1), { x: 0.6, y: y + 0.04, w: 0.36, h: 0.36, fontSize: 13, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
@@ -131,12 +132,12 @@ const PERIODO = "consegne dal 27/07 al 13/10/2026, accettazioni consolidate";
   const s = pagina("IL PROGETTO", "A che punto è il progetto",
     "L'applicativo di monitoraggio è pronto e la Direzione generale lo ha visto il 30/11. I target non sono ancora decisi.",
     "i numeri che vedete sono già quelli dell'applicativo; la proposta di target è tecnica e si può correggere con il vostro contributo.",
-    "Il monitoraggio è stato ricostruito a novembre 2026: nuove regole di misura (attesa dalla consegna, giorni lavorativi senza festività, IN e OUT separati), perimetro dalle consegne del 27/07/2026, quando tutte le date del percorso sono registrate. Il 30/11 la Direzione generale ha visto l'applicativo e la proposta di target per tratto governato, con la Sede di Bergamo come esempio: l'applicativo va bene con piccole modifiche (tolto un riquadro della pagina Fasi, aggiunta la pagina Data prevista). L'applicativo è ora in prova sul server dell'Istituto e si aggiorna ogni notte. La decisione sui target spetta alla Direzione.");
+    "Il monitoraggio è stato ricostruito a novembre 2026: nuove regole di misura (attesa dalla consegna, giorni lavorativi senza festività, IN e OUT separati), perimetro dalle consegne del 27/07/2026, quando tutte le date del percorso sono registrate. Il 30/11 la Direzione generale ha visto l'applicativo e la proposta di target per tratto governato, con la Sede di Bergamo come esempio: l'applicativo va bene con piccole modifiche (tolto un riquadro della pagina Fasi, aggiunta la pagina Data prevista). L'applicativo è ora in prova sul server di test dell'Istituto e si aggiorna ogni mattina; dal 04/12 un clic sulle tabelle apre le singole accettazioni con le date di ogni tratto. Resta in prova per un periodo di rodaggio: la pubblicazione definitiva avverrà dopo la valutazione dei Direttori di Dipartimento. La decisione sui target spetta alla Direzione.");
   const tappe = [
     ["Novembre 2026", "Ricostruzione delle misure e dell'applicativo", GRIGIO],
     ["30 novembre", "Direzione generale: applicativo e proposta di target", VERDE],
     ["Oggi", "Direttori di Dipartimento: numeri e contributi", BLU],
-    ["Prossimi passi", "Applicativo in esercizio; target decisi dalla Direzione", GRIGIO],
+    ["Prossimi passi", "Rodaggio e vostra valutazione; poi versione definitiva e target decisi dalla Direzione", GRIGIO],
   ];
   tappe.forEach((t, i) => {
     const x = 0.6 + i * 2.22, w = 2.05;
@@ -351,6 +352,47 @@ const chiusure = nome => {
   T(s, "Giorni lavorativi, mediane. Data comunicata alla consegna; accettazioni consolidate dal 27/07/2026.", { x: 0.6, y: 5.7, w: 8.8, h: 0.3, fontSize: 11, italic: true, color: GRIGIO });
 }
 
+// ---------------------------------------------------------------- 13 bis dettaglio delle accettazioni
+{
+  const s = pagina("NOVITÀ", "Dall'indicatore alla singola accettazione",
+    "Un clic su una riga delle tabelle apre l'elenco delle accettazioni di quel gruppo, con la data di ogni tratto.",
+    "dai livelli si arriva ai campioni che li determinano: i casi segnalati si spiegano con le date alla mano.",
+    "Disponibile dal 04/12/2026 nelle tabelle per livello organizzativo, per laboratorio e per esame (con il ruolo Esegue, gli esami ricevuti). Un clic sulla colonna IN o OUT apre solo quel tipo. Per ogni accettazione: consegna, accettazione, programmazione, invio e presa in carico (OUT), inizio e fine analisi, Rapporto; ogni data è seguita dai giorni lavorativi del tratto che vi termina. Le date intermedie sono quelle dell'esame che chiude per ultimo. Finestra a tutto schermo con il numero di accettazione fermo, pulsanti Solo date / Solo giorni, esito rispetto alla soglia proposta, scaricamento per Excel di tutte le righe. L'esempio è un'accettazione OUT reale consegnata il 04/08/2026: chi accetta ha inviato il campione il giorno dopo e chiuso il Rapporto il giorno stesso del rientro; i 37 giorni restanti sono trasferimento, attesa e analisi presso chi esegue.");
+  T(s, "Esempio: un'accettazione OUT, attesa 38 giorni lavorativi", { x: 0.6, y: 3.0, w: 8.8, h: 0.3, fontSize: 12, bold: true, color: GRIGIO });
+  const tappe = [["Consegna", "04/08"], ["Accettazione", "04/08"], ["Invio", "05/08"], ["Presa in carico", "10/08"],
+    ["Inizio analisi", "28/08"], ["Fine analisi", "25/09"], ["Rapporto", "25/09"]];
+  const gg = [0, 1, 3, 14, 20, 0];
+  const w = 1.1, g = 0.183, y0 = 3.35;
+  const xs = i => 0.6 + i * (w + g);
+  tappe.forEach((t, i) => {
+    const x = xs(i), estremo = i === 0 || i === 6;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: y0, w, h: 0.72, fill: { color: estremo ? BLU : GRIGIO_CH }, rectRadius: 0.06, line: { type: "none" } });
+    T(s, [{ text: t[0], options: { fontSize: 10, breakLine: true } }, { text: t[1], options: { fontSize: 15, bold: true } }],
+      { x, y: y0, w, h: 0.72, color: estremo ? "FFFFFF" : NERO, align: "center", valign: "middle" });
+    if (i < 6) {
+      s.addShape(pres.shapes.LINE, { x: x + w + 0.02, y: y0 + 0.36, w: g - 0.04, h: 0, line: { color: GRIGIO, width: 1.25, endArrowType: "triangle" } });
+      T(s, gg[i] + " gg", { x: x + w - 0.3, y: y0 + 0.78, w: 0.6 + g, h: 0.26, fontSize: 11, bold: true, color: NERO, align: "center", valign: "middle" });
+    }
+  });
+  // chi governa ciascun tratto
+  const barra = (i0, i1, col, txt) => {
+    const x = xs(i0) + w / 2, x1 = xs(i1) + w / 2;
+    s.addShape(pres.shapes.RECTANGLE, { x, y: 4.5, w: x1 - x, h: 0.07, fill: { color: col }, line: { type: "none" } });
+    T(s, txt, { x: x - 0.25, y: 4.6, w: x1 - x + 0.5, h: 0.42, fontSize: 10.5, color: col, bold: true, align: "center" });
+  };
+  barra(0, 2, BLU, "Chi accetta: invio in 1 giorno (soglia 5)");
+  barra(2, 5, VERDE, "Chi esegue: 37 giorni fra trasferimento, attesa e analisi");
+  barra(5, 6, BLU, "Chi accetta: 0 (soglia 2)");
+  const card = (x, tit, txt) => {
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.12, w: 2.8, h: 0.9, fill: { color: GRIGIO_CH }, rectRadius: 0.06, line: { type: "none" } });
+    T(s, tit, { x: x + 0.12, y: 5.17, w: 2.56, h: 0.28, fontSize: 12, bold: true, color: VERDE });
+    T(s, txt, { x: x + 0.12, y: 5.45, w: 2.56, h: 0.55, fontSize: 10.5 });
+  };
+  card(0.6, "Date di ogni tratto", "Ogni data con i giorni lavorativi del tratto che vi termina.");
+  card(3.6, "A tutto schermo", "Numero di accettazione fermo; pulsanti Solo date / Solo giorni.");
+  card(6.6, "Scarica per Excel", "L'elenco intero, con tutte le colonne, per l'analisi dei casi.");
+}
+
 // ---------------------------------------------------------------- 14 limiti
 {
   const s = pagina("LIMITI", "Che cosa i dati non dicono ancora",
@@ -384,7 +426,7 @@ const chiusure = nome => {
   card(0.6, 3.05, "1", "Le soglie per esame", "Segnalare gli esami la cui soglia non corrisponde al tempo tecnico ragionevole.", VERDE);
   card(5.1, 3.05, "2", "Le sequenze obbligate", "Quali esami devono attendere il risultato di un altro (antibiogramma, Pestivirus, Trichinella)?", VERDE);
   card(0.6, 4.7, "3", "La registrazione delle date", "Presa in carico, invio e consegna registrati sempre e il giorno stesso: senza date il tratto non si misura.", VERDE);
-  card(5.1, 4.7, "4", "I casi da approfondire", "Una spiegazione per i punti segnalati nel proprio dipartimento, prima che i livelli diventino obiettivi.", BLU);
+  card(5.1, 4.7, "4", "I casi da approfondire", "Una spiegazione per i punti segnalati, con le singole accettazioni aperte dall'applicativo, prima che i livelli diventino obiettivi.", BLU);
   T(s, "Proposta tecnica del Controllo di gestione sui dati 2026, non decisa dalla Direzione.", { x: 0.6, y: 6.3, w: 8.8, h: 0.4, fontSize: 12, italic: true, color: GRIGIO });
 }
 

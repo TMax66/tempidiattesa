@@ -79,7 +79,11 @@ page_navbar(
         span("Dati aggiornati al ", tags$b(data_it(meta$data_dati))),
         span("Consolidati fino al ", tags$b(data_it(DATA_CONSOLIDATA))),
         span(span(class = "pallino giallo"),
-             if (HA_SOGLIE) "Target: proposta tecnica sui dati 2026, non decisa dalla Direzione" else "Solo monitoraggio: nessun target"))
+             if (HA_SOGLIE) "Target: proposta tecnica sui dati 2026, non decisa dalla Direzione" else "Solo monitoraggio: nessun target"),
+        # guida di lettura per i Direttori di Dipartimento (04/12/2026); copia del PDF di docs/incontro-dd/
+        if (file.exists(file.path("www", "guida-direttori-dipartimento.pdf")))
+          tags$a(class = "link-guida", href = "guida-direttori-dipartimento.pdf", target = "_blank", rel = "noopener",
+                 title = "Guida per i Direttori di Dipartimento (PDF, si apre in una nuova scheda)", "Guida (PDF)"))
   ),
   footer = div(class = "piede", "IZSLER · Controllo di gestione"),
 

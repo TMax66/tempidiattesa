@@ -18,9 +18,11 @@ I numeri sono quelli dell'applicativo: campioni consegnati dal 27/07 al 13/10/20
 
 # Il progetto in questa fase
 
-Il monitoraggio è stato ricostruito nel novembre 2026, con nuove regole di misura e un nuovo applicativo. Il 30/11/2026 la Direzione generale ha visto l'applicativo e la proposta di target, con la Sede di Bergamo come esempio guidato. L'applicativo è stato confermato con due modifiche: è stato tolto un riquadro della pagina Fasi ed è stata aggiunta la pagina "Data prevista" (capitolo 10). L'applicativo è in prova sul server dell'Istituto e si aggiorna ogni notte.
+Il monitoraggio è stato ricostruito nel novembre 2026, con nuove regole di misura e un nuovo applicativo. Il 30/11/2026 la Direzione generale ha visto l'applicativo e la proposta di target, con la Sede di Bergamo come esempio guidato. L'applicativo è stato confermato con due modifiche: è stato tolto un riquadro della pagina Fasi ed è stata aggiunta la pagina "Data prevista" (capitolo 12). Dal 04/12/2026 un clic su una riga delle tabelle apre l'elenco delle singole accettazioni, con la data di ogni tratto (capitolo 5).
 
-In questa fase ai Dipartimenti si chiede di leggere i propri numeri e di contribuire a correggere la proposta prima che la Direzione decida i target (capitolo 12).
+L'applicativo è in prova sul server di test dell'Istituto e si aggiorna ogni mattina. Resterà in prova per un periodo di rodaggio: la pubblicazione nella versione definitiva avverrà dopo la valutazione dei Direttori di Dipartimento.
+
+In questa fase ai Dipartimenti si chiede di leggere i propri numeri e di contribuire a correggere la proposta prima che la Direzione decida i target (capitolo 13).
 
 # Che cosa si misura
 
@@ -81,8 +83,19 @@ Nella barra laterale si sceglie il **Dipartimento**, poi eventualmente un **Cent
 1. **Quadro generale.** Due righe di riquadri, IN e OUT, con numero di accettazioni, mediana, 90° percentile e, con bordo tratteggiato, la quota entro la soglia proposta con il livello. Sotto, la distribuzione dei giorni di attesa e la tabella per centro di costo, struttura complessa o dipartimento.
 2. **Andamento.** La quota entro soglia settimana per settimana, come carta di controllo: un punto fuori dalla fascia segnala una settimana da approfondire, non un giudizio. Le ultime settimane, non consolidate, sono in grigio.
 3. **Fasi.** Dove si forma l'attesa: prima dell'analisi, analisi, dopo l'analisi. Per le OUT, il percorso del campione (fino all'invio, trasferimento, sosta e analisi presso chi esegue, chiusura) e il dettaglio per laboratorio di destinazione; per gli sportelli, quale laboratorio chiude le accettazioni.
-4. **Data prevista.** La simulazione della data di consegna del Rapporto (capitolo 10).
+4. **Data prevista.** La simulazione della data di consegna del Rapporto (capitolo 12).
 5. **Metodo.** Regole di misura, perimetro, esclusioni e peso dei due ruoli per ciascun laboratorio.
+
+::: {.riquadro}
+**Dall'indicatore alla singola accettazione.** Nelle tabelle per livello organizzativo, per laboratorio e per esame, un clic su una riga apre l'elenco delle accettazioni di quel gruppo (o degli esami, con il ruolo "Esegue"), dalla più lunga. Un clic sulla colonna IN o OUT apre solo le accettazioni di quel tipo.
+
+- Per ogni accettazione si leggono le **date di ogni tratto**: consegna, accettazione, programmazione, inizio e fine analisi, Rapporto di Prova; per le OUT anche l'invio, la presa in carico, l'ultimo invio e il rientro dell'ultimo esame esterno. Ogni data è seguita dai giorni lavorativi del tratto che vi termina. Le date intermedie sono quelle dell'esame che chiude per ultimo.
+- La finestra occupa tutto lo schermo; il numero di accettazione e i titoli restano fermi mentre si scorre. I pulsanti "Solo date" e "Solo giorni" riducono le colonne.
+- Accanto a ogni accettazione c'è l'esito rispetto alla soglia proposta; i filtri in testa alle colonne restringono l'elenco.
+- "Scarica per Excel" salva l'elenco intero, con tutte le colonne.
+
+È lo strumento per rispondere ai punti segnalati (capitolo 13): dall'indicatore si arriva ai campioni che lo determinano.
+:::
 
 # I cinque dipartimenti a confronto
 
@@ -304,7 +317,7 @@ La pagina "Data prevista", aggiunta dopo l'incontro con la Direzione generale, s
 
 La data comunicata alla consegna sarebbe stata rispettata nell'88,5% dei casi; l'1,5% avrebbe superato la data di oltre 5 giorni. La data è prudente: mediana 5 giorni previsti contro 3 effettivi. Aggiornare la data alla programmazione non la rende più precisa, perché la allunga nel 30% dei casi: questa parte va ripensata. Circa il 4% delle date supera i 30 giorni e non è informativo per l'utente.
 
-È una simulazione, non una comunicazione: serve a provare il metodo prima di un'eventuale Carta dei servizi.
+È una simulazione, non una comunicazione: oggi nessuna data viene comunicata ai clienti. Nell'applicativo è una misura interna di performance del laboratorio e si calcola solo dalla consegna; serve anche a provare il metodo prima di un'eventuale Carta dei servizi.
 
 ::: {.limiti}
 ## Che cosa i dati non consentono ancora di dire {.unnumbered .unlisted}
@@ -321,7 +334,8 @@ La data comunicata alla consegna sarebbe stata rispettata nell'88,5% dei casi; l
 1. **Le soglie per esame.** Segnalare gli esami la cui soglia non corrisponde a un tempo tecnico ragionevole.
 2. **Le sequenze obbligate.** Indicare quali esami devono attendere il risultato di un altro, ad esempio antibiogramma dopo l'identificazione, anticorpi Pestivirus o PRRS, Trichinella: oggi queste accettazioni OUT pesano sull'attesa come le altre.
 3. **La registrazione delle date.** Presa in carico, invio e consegna registrati sempre e il giorno stesso: senza date il tratto non si misura.
-4. **I casi da approfondire.** Una spiegazione per i punti segnalati nel proprio dipartimento, prima che i livelli diventino obiettivi.
+4. **I casi da approfondire.** Una spiegazione per i punti segnalati nel proprio dipartimento, prima che i livelli diventino obiettivi. Le singole accettazioni, con le date di ogni tratto, si aprono con un clic sulle tabelle dell'applicativo e si scaricano per Excel.
+5. **Il rodaggio.** Usare l'applicativo nel periodo di prova e segnalare errori, dati che non tornano e funzioni mancanti, prima della pubblicazione definitiva.
 
 La decisione sui target resta alla Direzione.
 

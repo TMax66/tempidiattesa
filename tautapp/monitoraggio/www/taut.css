@@ -23,6 +23,8 @@ h6 { font-size: 13px; font-weight: 600; color: var(--testo-2); }
 .navbar .navbar-toggler { border-color: #5b6573; filter: invert(1) grayscale(1); }
 
 /* riga di stato sotto la barra */
+.stato .link-guida { margin-left: auto; font-weight: 600; color: #3a55a4; text-decoration: none; white-space: nowrap; }
+.stato .link-guida:hover { text-decoration: underline; }
 .stato { background: #fff; border: 1px solid var(--bordo); border-radius: 4px; padding: 6px 12px; font-size: 12.5px; color: var(--testo-2); display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
 .pallino { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .pallino.verde { background: #2a9d8f; } .pallino.giallo { background: #e0a800; }
