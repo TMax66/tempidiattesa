@@ -277,6 +277,9 @@ function(input, output, session) {
         "Tempi in giorni lavorativi. Lo scaricamento comprende tutte le righe, senza i filtri della tabella."),
       lapply(nota, function(x) p(class = "text-muted", x)),
       sopra,
+      # gruppi di colonne (04/12/2026): le descrittive restano sempre
+      radioButtons("colonne_dettaglio", NULL, inline = TRUE, selected = "tutte",
+                   choices = c("Tutte le colonne" = "tutte", "Solo date" = "date", "Solo giorni" = "giorni")),
       DTOutput("tabella_dettaglio")
     ))
   }
@@ -284,11 +287,20 @@ function(input, output, session) {
   output$tabella_dettaglio <- renderDT({
     x <- dettaglio()
     req(x)
-    date <- names(x$righe)[vapply(x$righe, inherits, logical(1), "Date")]
+    r <- x$righe
+    e_data <- vapply(r, inherits, logical(1), "Date")
+    e_num <- vapply(r, is.numeric, logical(1))
+    scelta <- if (is.null(input$colonne_dettaglio)) "tutte" else input$colonne_dettaglio
+    tieni <- switch(scelta, date = !e_num, giorni = !e_data, rep(TRUE, length(r)))
+    r <- r[, tieni, with = FALSE]
+    date <- names(r)[vapply(r, inherits, logical(1), "Date")]
+    # finestra a tutto schermo (04/12/2026): prima colonna ferma e titoli
+    # fermi in alto mentre si scorre
     tab <- datatable(
-      x$righe, rownames = FALSE, filter = "top",
+      r, rownames = FALSE, filter = "top", extensions = "FixedColumns",
       options = list(
-        pageLength = 15, dom = "rtip", scrollX = TRUE, order = list(),
+        pageLength = 25, dom = "rtip", scrollX = TRUE, scrollY = "calc(100vh - 340px)", scrollCollapse = TRUE,
+        fixedColumns = list(leftColumns = 1), order = list(),
         language = list(info = "_START_–_END_ di _TOTAL_", infoFiltered = "(su _MAX_)",
                         paginate = list(previous = "Precedente", `next` = "Successiva"))
       )

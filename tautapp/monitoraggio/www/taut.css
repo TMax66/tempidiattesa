@@ -121,6 +121,12 @@ table.dataTable.no-footer { border-bottom: 0 !important; }
 table.cliccabile tbody tr { cursor: pointer; }
 table.cliccabile tbody tr:hover > td { background-color: #eef2fb !important; }
 .card-footer.suggerimento { font-size: .85rem; color: #5b6475; }
-.modal-xl { max-width: 95vw; }
+/* finestra del dettaglio a tutto schermo (04/12/2026); è l'unica finestra "xl" dell'app */
+.modal-dialog.modal-xl { max-width: none; width: 100vw; height: 100vh; margin: 0; }
+.modal-dialog.modal-xl .modal-content { height: 100vh; border-radius: 0; border: 0; }
+.modal-dialog.modal-xl .modal-body { overflow-y: auto; padding-top: .5rem; }
+.modal-dialog.modal-xl .modal-body > p { margin-bottom: .25rem; font-size: .85rem; }
+.modal-dialog.modal-xl table.dataTable { font-size: .85rem; }
+.modal-dialog.modal-xl .shiny-input-radiogroup { margin-bottom: .25rem; }
 .dettaglio-sotto { width: auto; font-size: .85rem; margin-bottom: 1rem; }
 .dettaglio-sotto td:not(:first-child):not(:nth-child(2)) { text-align: right; }

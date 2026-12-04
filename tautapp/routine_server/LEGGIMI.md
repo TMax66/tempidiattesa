@@ -10,6 +10,9 @@
   - percentuali identiche a quelle del PC;
   - consegnato e installato in `tauttest`.
 - **Cron delle 05:30 UTC (parte D):** attivato il 28/11. Il 29/11 (domenica) l'app mostrava ancora il 27/11, ma è normale: la vista C4H non si aggiorna nel fine settimana (sezione 6). Il primo controllo che dice qualcosa è lunedì 30/11, quando l'app deve mostrare il 30/11.
+- **Aggiornata il 04/12/2026** (commit `1dfc04f`): ETL con le date dei tratti per il dettaglio dell'app, dieci file con
+  `taut_data_prevista.rds`, nuovo `ricevi_taut.sh` su rshiny02. Lancio a mano alle 09:35 UTC: 2.196.806 righe, consegna
+  installata in `tauttest` alle 09:40.
 - **Da fare:** la pubblicazione in `taut`.
 
 Ricalca la routine dell'app-coge
