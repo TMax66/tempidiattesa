@@ -52,6 +52,11 @@ pagina_andamento <- nav_panel(
   card(card_header("Serie"), DTOutput("tabella_andamento"))
 )
 
+versionato <- function(f) {
+  t <- file.mtime(file.path("www", f))
+  if (is.na(t)) f else paste0(f, "?v=", format(t, "%Y%m%d%H%M%S"))
+}
+
 ACCETTA <- "input.ruolo == 'accetta'"
 ESEGUE <- "input.ruolo == 'esegue'"
 
@@ -79,11 +84,7 @@ page_navbar(
         span("Dati aggiornati al ", tags$b(data_it(meta$data_dati))),
         span("Consolidati fino al ", tags$b(data_it(DATA_CONSOLIDATA))),
         span(span(class = "pallino giallo"),
-             if (HA_SOGLIE) "Target: proposta tecnica sui dati 2026, non decisa dalla Direzione" else "Solo monitoraggio: nessun target"),
-        # guida di lettura per i Direttori di Dipartimento (04/12/2026); copia del PDF di docs/incontro-dd/
-        if (file.exists(file.path("www", "guida-direttori-dipartimento.pdf")))
-          tags$a(class = "link-guida", href = "guida-direttori-dipartimento.pdf", target = "_blank", rel = "noopener",
-                 title = "Guida per i Direttori di Dipartimento (PDF, si apre in una nuova scheda)", "Guida (PDF)"))
+             if (HA_SOGLIE) "Target: proposta tecnica sui dati 2026, non decisa dalla Direzione" else "Solo monitoraggio: nessun target"))
   ),
   footer = div(class = "piede", "IZSLER · Controllo di gestione"),
 
@@ -268,5 +269,17 @@ page_navbar(
       card(card_header("Accettazioni escluse e motivo"), tableOutput("tabella_meta_escl")),
       card(card_header("Da quale data parte l'attesa"), tableOutput("tabella_meta_inizio"))
     )
+  ),
+
+  # Guida all'app (04/12/2026): principi, regole di misura e uso pagina per
+  # pagina, con le schermate. Sorgente e schermate in tautapp/guida/ (README);
+  # resa con la skill stile-pdf-cdg in www/guida_taut.html e .pdf.
+  # ?v=<data del file>: dopo un aggiornamento il browser non mostra la copia vecchia.
+  if (file.exists(file.path("www", "guida_taut.html"))) nav_menu(
+    "Guida",
+    nav_item(tags$a(class = "dropdown-item", href = versionato("guida_taut.html"), target = "_blank", rel = "noopener",
+                    "Leggi nel browser")),
+    nav_item(tags$a(class = "dropdown-item", href = versionato("guida_taut.pdf"), download = "Guida_app_Tempi_di_attesa.pdf",
+                    "Scarica il PDF"))
   )
 )
