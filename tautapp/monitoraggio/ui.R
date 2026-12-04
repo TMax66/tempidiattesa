@@ -63,7 +63,13 @@ page_navbar(
   sidebar = filtri,
   fillable = FALSE,
   header = tagList(
-    tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "taut.css")),
+    tags$head(tags$link(rel = "stylesheet", type = "text/css", href = "taut.css"),
+              # porta in vista una tabella (dettaglio della pagina Data prevista)
+              tags$script(HTML("$(document).on('shiny:connected', function() {
+                Shiny.addCustomMessageHandler('scorri', function(id) {
+                  var el = document.getElementById(id); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+                });
+              });"))),
     # indicatore di calcolo in corso (rotella sugli output, barra in alto)
     if (exists("useBusyIndicators", asNamespace("shiny"))) shiny::useBusyIndicators(),
     div(class = "stato",
@@ -95,7 +101,8 @@ page_navbar(
               "Confronto per livello organizzativo",
               selectInput("livello", NULL, choices = LIVELLI, selected = "nome_cdc", width = "220px"))
         ),
-        DTOutput("tabella_livello")
+        DTOutput("tabella_livello"),
+        card_footer(class = "suggerimento", "Clic su una riga per l'elenco delle accettazioni, scaricabile in Excel: la colonna cliccata sceglie IN o OUT, il nome del gruppo le mostra tutte.")
       )
     ),
     conditionalPanel(
@@ -112,7 +119,8 @@ page_navbar(
               "Confronto per livello organizzativo",
               selectInput("livello_esegue", NULL, choices = LIVELLI, selected = "nome_cdc", width = "220px"))
         ),
-        DTOutput("tabella_livello_esegue")
+        DTOutput("tabella_livello_esegue"),
+        card_footer(class = "suggerimento", "Clic su una riga per l'elenco degli esami, scaricabile in Excel.")
       )
     )
   ),
@@ -130,16 +138,6 @@ page_navbar(
         card_footer("Fasi dell'esame che chiude per ultimo l'accettazione: dalla consegna alla registrazione dell'accettazione, prima dell'analisi (accettazione → inizio), analisi (inizio → fine), dopo l'analisi (fine → Rapporto di Prova). Il grafico mostra i giorni medi, che sommati danno l'attesa media; la tabella mostra mediana e 90° percentile.")
       ),
       card(
-        card_header("Dalla consegna alla registrazione"),
-        uiOutput("nota_consegna"),
-        layout_columns(
-          col_widths = c(4, 8),
-          plotOutput("grafico_consegna", height = 300),
-          DTOutput("tabella_consegna")
-        ),
-        card_footer("Un campione consegnato quando l'accettazione è chiusa viene registrato il primo giorno utile: per l'utente l'attesa comincia alla consegna. I giorni sono lavorativi: una consegna del venerdì registrata il lunedì conta 1.")
-      ),
-      card(
         card_header("Accettazioni IN: dalla consegna al Rapporto di Prova"),
         uiOutput("nota_in"),
         plotOutput("grafico_fasi_in", height = 170),
@@ -152,7 +150,7 @@ page_navbar(
           card_header("Accettazioni degli sportelli di reparto: chi esegue gli esami"),
           uiOutput("nota_sportello"),
           DTOutput("tabella_sportello"),
-          card_footer("Ogni accettazione resta dello sportello che l'ha registrata. Colonne sull'accettazione (accettazioni che chiude, attesa): ogni accettazione è contata una volta, nel laboratorio che esegue l'esame che finisce per ultimo, e l'attesa è quella intera dell'utente. Colonne sugli esami (programmazione → inizio, analisi): tempi degli esami eseguiti da quel laboratorio, che non si sommano all'attesa. \"Altre strutture\": esami inviati fuori dal reparto (accettazioni OUT).")
+          card_footer("Clic su una riga per l'elenco delle accettazioni che il laboratorio chiude, scaricabile in Excel. Ogni accettazione resta dello sportello che l'ha registrata. Colonne sull'accettazione (accettazioni che chiude, attesa): ogni accettazione è contata una volta, nel laboratorio che esegue l'esame che finisce per ultimo, e l'attesa è quella intera dell'utente. Colonne sugli esami (programmazione → inizio, analisi): tempi degli esami eseguiti da quel laboratorio, che non si sommano all'attesa. \"Altre strutture\": esami inviati fuori dal reparto (accettazioni OUT).")
         )
       ),
       card(
@@ -170,7 +168,8 @@ page_navbar(
             "Dettaglio per",
             radioButtons("out_per", NULL, inline = TRUE,
                          choices = c("centro di costo che accetta" = "nome_cdc", "centro di costo che esegue" = "erogante"))),
-        DTOutput("tabella_out_cdc")
+        DTOutput("tabella_out_cdc"),
+        card_footer(class = "suggerimento", "Clic su una riga per l'elenco delle accettazioni, scaricabile in Excel.")
       ),
       card(
         card_header(
@@ -178,7 +177,8 @@ page_navbar(
               "Esami che chiudono per ultimi l'accettazione",
               radioButtons("tipo_esami", NULL, choices = c("IN", "OUT"), selected = "OUT", inline = TRUE))
         ),
-        DTOutput("tabella_esami")
+        DTOutput("tabella_esami"),
+        card_footer(class = "suggerimento", "Clic su una riga per l'elenco delle accettazioni, scaricabile in Excel.")
       )
     ),
     conditionalPanel(
@@ -192,11 +192,58 @@ page_navbar(
       ),
       card(
         card_header("Dettaglio per centro di costo che invia"),
-        DTOutput("tabella_esegue_invianti")
+        DTOutput("tabella_esegue_invianti"),
+        card_footer(class = "suggerimento", "Clic su una riga per l'elenco degli esami, scaricabile in Excel.")
       ),
       card(
         card_header("Esami più frequenti"),
-        DTOutput("tabella_esegue_esami")
+        DTOutput("tabella_esegue_esami"),
+        card_footer(class = "suggerimento", "Clic su una riga per l'elenco degli esami, scaricabile in Excel.")
+      )
+    )
+  ),
+
+  # Pagina Data prevista (richiesta del 29/11/2026): simulazione della data
+  # che si potrebbe comunicare all'utente, solo con il file di
+  # metodo-target/data_prevista.R
+  if (HA_PREVISTA) nav_panel(
+    "Data prevista",
+    conditionalPanel(
+      ESEGUE,
+      div(class = "alert alert-secondary",
+          "La data prevista riguarda l'utente che consegna il campione: si vede con il ruolo \"Accetta i campioni\".")
+    ),
+    conditionalPanel(
+      ACCETTA,
+      div(class = "alert alert-warning",
+          tags$b("Simulazione, ipotesi tecnica. "),
+          "Misura interna di performance del laboratorio: oggi nessuna data viene comunicata ai clienti (se e come comunicarla è ancora da decidere). Per ogni accettazione la pagina calcola la data prevista a partire dalla consegna del campione, con gli esami richiesti, e la confronta con il giorno in cui è stato emesso il Rapporto di Prova. Solo accettazioni consolidate."),
+      uiOutput("box_prevista"),
+      card(
+        card_header("Scarto fra giorni effettivi e giorni attesi"),
+        plotOutput("grafico_prevista", height = 320),
+        card_footer("Giorni lavorativi effettivi meno giorni attesi: a sinistra dello zero il Rapporto di Prova è arrivato prima della data prevista, a destra dopo. Le barre estreme raccolgono gli scarti oltre 15 giorni.")
+      ),
+      card(card_header("Tenuta nel tempo, per mese di consegna"), tableOutput("tabella_prevista_mese"),
+           card_footer("I riferimenti di ogni mese sono stimati sulle consegne dei sei mesi precedenti, consolidate all'inizio del mese.")),
+      card(
+        card_header(
+          div(class = "d-flex justify-content-between align-items-center",
+              "Confronto per livello organizzativo",
+              selectInput("livello_prevista", NULL, choices = LIVELLI, selected = "nome_cdc", width = "220px"))
+        ),
+        DTOutput("tabella_prevista_livello")
+      ),
+      card(
+        card_header("Esami che fissano la data alla consegna"),
+        DTOutput("tabella_prevista_esami"),
+        card_footer("L'esame che fissa la data è quello con il tempo previsto più lungo fra gli esami richiesti. Una quota bassa di date rispettate indica un riferimento da rivedere, o esami che spesso se ne aggiungono altri (conferme, antibiogrammi).")
+      ),
+      card(
+        card_header("Accettazione per accettazione"),
+        uiOutput("filtro_prevista_nota"),
+        DTOutput("tabella_prevista_acc"),
+        card_footer("Scarto = giorni effettivi − giorni attesi (positivo: ritardo). Giorni lavorativi dalla consegna: sabati, domeniche e festività nazionali esclusi.")
       )
     )
   ),

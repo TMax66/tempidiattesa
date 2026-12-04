@@ -297,9 +297,17 @@ vinc <- esami[vincolante == TRUE, .(
   vinc_gl_prog_invio = gl_prog_invio,
   vinc_prog_dopo_invio = !is.na(data_programmazione) & !is.na(data_invio) & data_programmazione > data_invio,
   vinc_gl_acc_invio = gl_acc_invio,
-  vinc_gl_invio_carico = gl_invio_carico, vinc_gl_carico_inizio = gl_carico_inizio
+  vinc_gl_invio_carico = gl_invio_carico, vinc_gl_carico_inizio = gl_carico_inizio,
+  # date dei tratti, mostrate nel dettaglio dell'app (richiesta del 03/12/2026)
+  vinc_data_programmazione = data_programmazione, vinc_data_invio = data_invio,
+  vinc_data_carico = data_carico, vinc_inizio_analisi = inizio_analisi,
+  vinc_fine_analisi = fine_analisi
 )]
 acc <- merge(acc, vinc, by = "chiave", all.x = TRUE)
+# data dell'ultimo invio a un altro laboratorio (fine del tratto consegna →
+# invio dei target OUT), per il dettaglio dell'app
+ultimo_invio <- esami[esame_out == TRUE & !is.na(data_invio), .(out_ultimo_invio = max(data_invio)), by = chiave]
+acc[ultimo_invio, on = "chiave", out_ultimo_invio := i.out_ultimo_invio]
 
 # Accettazioni OUT: chi chiude (esterno, interno in parallelo, interno
 # dopo l'esterno). Non cambia IN/OUT: regola in R/taut_funzioni.R.
@@ -321,7 +329,8 @@ ricevuti <- esami[esame_out == TRUE & valida == TRUE, .(
   chiave, data_acc, data_inizio, cdc_accettante, cdc_erogante, nome_prodotto,
   gl_consegna_invio, gl_acc_programmazione, gl_prog_invio,
   prog_dopo_invio = !is.na(data_programmazione) & !is.na(data_invio) & data_programmazione > data_invio,
-  gl_acc_invio, gl_invio_carico, gl_carico_inizio, gl_carico_fine, gl_tecnica, gl_post_analitica
+  gl_acc_invio, gl_invio_carico, gl_carico_inizio, gl_carico_fine, gl_tecnica, gl_post_analitica,
+  data_programmazione, data_invio, data_carico, inizio_analisi, fine_analisi, data_rdp
 )]
 # Esami delle accettazioni registrate dallo sportello di un reparto
 # (codici "costi comuni": 41CC, 45CC, 550C...). L'accettazione resta

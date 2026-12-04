@@ -7,7 +7,7 @@
 # Per ogni pacchetto arrivato nella casella /home/izsleronsite/rds/TAUT/ (lo spedisce lancia_taut.sh dal server di
 # estrazione), dal piu' vecchio al piu' recente:
 #   1. lo considera PRONTO solo se esistono sia taut_AAAAMMGG_HHMMSS.tar.gz sia il suo .sha256 (i ".part" si ignorano);
-#   2. verifica il checksum e il contenuto: ESATTAMENTE i nove .rds attesi, file normali, ciascuno sotto i 50 MB e
+#   2. verifica il checksum e il contenuto: ESATTAMENTE i dieci .rds attesi, file normali, ciascuno sotto i 50 MB e
 #      compresso come un .rds di R;
 #   3. per ogni app installata (taut e, se c'e', tauttest) lo scompatta dentro dati/ e sostituisce i file uno per uno con
 #      un rename (l'app non vede mai un file a meta'); rimette il proprietario; tocca restart.txt, perche' l'app legge i
@@ -32,6 +32,7 @@ MAX_BYTE=52428800
 # elenco atteso, in ordine alfabetico (come lo restituisce sort)
 ATTESI="taut_accettazioni_perimetro.rds
 taut_anagrafica_cdc.rds
+taut_data_prevista.rds
 taut_esami_ricevuti.rds
 taut_esami_sportello.rds
 taut_meta.rds
@@ -89,7 +90,7 @@ processa() {   # processa <percorso del .tar.gz>; 0 = installato, 1 = rifiutato 
 
   (cd "$INBOX" && sha256sum -c --status "$nome.sha256") || { errore "$pk" "checksum non coincide"; return 1; }
   elenco=$(tar -tzf "$pk" 2>/dev/null | sort) || { errore "$pk" "archivio tar illeggibile"; return 1; }
-  if [ "$elenco" != "$ATTESI" ]; then errore "$pk" "contenuto inatteso (ammessi solo i nove .rds dell'app)"; return 1; fi
+  if [ "$elenco" != "$ATTESI" ]; then errore "$pk" "contenuto inatteso (ammessi solo i dieci .rds dell'app)"; return 1; fi
   if tar -tvzf "$pk" 2>/dev/null | grep -qvE '^-'; then errore "$pk" "contiene voci che non sono file normali"; return 1; fi
   if tar -tvzf "$pk" 2>/dev/null | awk -v m="$MAX_BYTE" '$3 + 0 > m { grande = 1 } END { exit grande ? 0 : 1 }'; then errore "$pk" "file troppo grande (oltre 50 MB)"; return 1; fi
 

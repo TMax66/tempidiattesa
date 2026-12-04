@@ -140,6 +140,177 @@ function(input, output, session) {
     fifelse(n == 0, "–", sprintf('%s <span class="liv %s">%s</span>', perc(q), CLASSE_LIVELLO[l], l))
   }
 
+  # --- Dettaglio delle tabelle aggregate (richiesta del 03/12/2026) -------
+  # Clic su una riga: finestra con le accettazioni (o gli esami) del
+  # gruppo, dalla più lunga, scaricabile per Excel. Le tabelle cliccabili
+  # sono rese nel browser (server = FALSE): l'indice di riga del clic è
+  # quello della tabella salvata in `tabelle` al momento del disegno.
+  # Esclusi i riquadri delle fasi (righe = statistiche, non gruppi) e le
+  # tabelle della pagina Metodo.
+  tabelle <- new.env()
+  dettaglio <- reactiveVal(NULL)
+
+  clic_js <- function(id) {
+    JS(sprintf(
+      "table.on('click', 'tbody td', function() {
+         var i = table.cell(this).index(); if (!i) return;
+         Shiny.setInputValue('%s_clic', {riga: i.row + 1, colonna: i.column}, {priority: 'event'});
+       });", id))
+  }
+  # riga cliccata (lista con riga, colonna, valori della riga) o NULL
+  riga_cliccata <- function(nome, clic) {
+    t <- tabelle[[nome]]
+    if (is.null(t) || is.null(clic$riga) || clic$riga > nrow(t)) return(NULL)
+    list(riga = t[clic$riga], colonna = names(t)[clic$colonna + 1])
+  }
+
+  esito_accettazione <- function(d) {
+    e_in <- d$tipo_accettazione == "IN"
+    oltre_in <- e_in & !is.na(d$soglia_attesa) & d$tempo_attesa > d$soglia_attesa
+    inv <- !e_in & !is.na(d$gl_invio) & d$gl_invio > SOGLIA_INVIO
+    rdp <- !e_in & !is.na(d$gl_fine_esterni_rdp) & d$gl_fine_esterni_rdp > SOGLIA_RDP
+    out <- fifelse(e_in, fifelse(oltre_in, "Oltre la soglia", "Entro la soglia"),
+                   fifelse(inv & rdp, "Invio e RdP oltre", fifelse(inv, "Invio oltre", fifelse(rdp, "RdP oltre", "Entro"))))
+    valutabile <- fifelse(e_in, !is.na(d$soglia_attesa), !is.na(d$gl_invio) | !is.na(d$gl_fine_esterni_rdp))
+    out[!valutabile] <- "Senza soglia"
+    out[d$data_inizio > DATA_CONSOLIDATA] <- "Provvisoria"
+    out
+  }
+
+  data_iso <- function(x) as.Date(x)   # resa gg/mm/aaaa nella tabella (formatDate)
+
+  # Dettaglio per accettazione: le date di ogni tratto, ciascuna seguita
+  # dai giorni lavorativi del tratto che vi termina (richiesta del
+  # 03/12/2026: l'utente deve vedere le date, non solo i conteggi).
+  # Le date intermedie sono quelle dell'esame che chiude per ultimo; per
+  # le OUT anche l'ultimo invio e il rientro dell'ultimo esame esterno,
+  # che delimitano i due tratti della proposta di target.
+  righe_accettazioni <- function(d, percorso_out = FALSE) {
+    d <- d[order(-d$tempo_attesa)]
+    con_out <- any(d$tipo_accettazione == "OUT")
+    t <- data.table(
+      `N. accettazione` = sub("_", "/", d$chiave, fixed = TRUE),
+      `Centro di costo` = d$nome_cdc,
+      Tipo = d$tipo_accettazione,
+      `Esame che chiude per ultimo` = d$vinc_esame,
+      `Chi lo esegue` = nome_cdc_da_codice(d$vinc_cdc_erogante),
+      `Consegna` = data_iso(d$data_inizio),
+      `Accettazione` = data_iso(d$data_acc),
+      `Consegna → accettazione (gg)` = d$gl_consegna_acc,
+      `Programmazione` = data_iso(d$vinc_data_programmazione)
+    )
+    if (percorso_out) t[, `Accettazione → programmazione (gg)` := d$vinc_gl_acc_programmazione]
+    if (con_out) {
+      t[, `Invio (esame che chiude)` := data_iso(d$vinc_data_invio)]
+      if (percorso_out) t[, `Programmazione → invio (gg)` := d$vinc_gl_prog_invio]
+      t[, `Presa in carico` := data_iso(d$vinc_data_carico)]
+      if (percorso_out) t[, `Trasferimento (gg)` := d$vinc_gl_invio_carico]
+    }
+    t[, `Inizio analisi` := data_iso(d$vinc_inizio_analisi)]
+    if (percorso_out) t[, `Presa in carico → inizio (gg)` := d$vinc_gl_carico_inizio]
+    else t[, `Accettazione → inizio analisi (gg)` := d$vinc_gl_pre]
+    t[, `Fine analisi` := data_iso(d$vinc_fine_analisi)]
+    t[, `Analisi (gg)` := d$vinc_gl_tecnica]
+    t[, `Rapporto di prova` := data_iso(d$data_rdp)]
+    t[, `Fine analisi → RdP (gg)` := d$vinc_gl_post]
+    t[, `Attesa consegna → RdP (gg)` := d$tempo_attesa]
+    if (con_out) {
+      t[, `Ultimo invio` := data_iso(d$out_ultimo_invio)]
+      t[, `Consegna → ultimo invio (gg)` := d$gl_invio]
+      t[, `Rientro ultimo esame esterno` := data_iso(d$out_fine_esterni)]
+      t[, `Rientro → RdP (gg)` := d$gl_fine_esterni_rdp]
+    }
+    if (HA_SOGLIE) {
+      t[, `Soglia IN (proposta)` := fifelse(d$tipo_accettazione == "IN", d$soglia_attesa, NA_integer_)]
+      t[, `Esito (proposta)` := esito_accettazione(d)]
+    }
+    t
+  }
+
+  righe_esami <- function(e) {
+    e <- e[order(-e$gl_carico_fine, na.last = TRUE)]
+    t <- data.table(
+      `N. accettazione` = sub("_", "/", e$chiave, fixed = TRUE),
+      `Centro di costo che invia` = nome_cdc_da_codice(e$cdc_accettante),
+      `Centro di costo che esegue` = e$nome_erogante,
+      Esame = e$nome_prodotto,
+      Consegna = data_iso(e$data_inizio),
+      Accettazione = data_iso(e$data_acc),
+      Programmazione = data_iso(e$data_programmazione),
+      Invio = data_iso(e$data_invio),
+      `Accettazione → invio (gg)` = e$gl_acc_invio,
+      `Presa in carico` = data_iso(e$data_carico),
+      `Trasferimento (gg)` = e$gl_invio_carico,
+      `Inizio analisi` = data_iso(e$inizio_analisi),
+      `Presa in carico → inizio (gg)` = e$gl_carico_inizio,
+      `Fine analisi` = data_iso(e$fine_analisi),
+      `Analisi (gg)` = e$gl_tecnica,
+      `Presa in carico → fine analisi (gg)` = e$gl_carico_fine,
+      `Rapporto di prova` = data_iso(e$data_rdp)
+    )
+    if (HA_SOGLIE) {
+      esito <- fifelse(is.na(e$gl_carico_fine), "Presa in carico non registrata",
+                       fifelse(is.na(e$soglia_esecuzione), "Senza soglia",
+                               fifelse(e$gl_carico_fine <= e$soglia_esecuzione, "Entro la soglia", "Oltre la soglia")))
+      esito[e$data_inizio > DATA_CONSOLIDATA] <- "Provvisorio"
+      t[, `Soglia dell'esame (proposta)` := e$soglia_esecuzione]
+      t[, `Esito (proposta)` := esito]
+    }
+    t
+  }
+
+  # piccola tabella HTML (riepilogo del livello sotto, nella finestra)
+  tabella_html <- function(df) {
+    tags$table(class = "table table-sm dettaglio-sotto",
+               tags$thead(tags$tr(lapply(names(df), tags$th))),
+               tags$tbody(lapply(seq_len(nrow(df)), function(i) tags$tr(lapply(df[i, ], function(v) tags$td(as.character(v)))))))
+  }
+
+  apri_dettaglio <- function(titolo, righe, nota = NULL, sopra = NULL, unita = "accettazioni") {
+    dettaglio(list(righe = righe, titolo = titolo, quando = Sys.time()))
+    showModal(modalDialog(
+      title = titolo, size = "xl", easyClose = TRUE,
+      footer = tagList(downloadButton("scarica_dettaglio", "Scarica per Excel", class = "btn-sm btn-outline-primary"),
+                       modalButton("Chiudi")),
+      p(class = "text-muted", sprintf("%s %s nella selezione e nel periodo scelti, dalla più lunga.", num(nrow(righe)), unita),
+        if (include_provvisori()) "Le righe consegnate dopo la data di consolidamento sono provvisorie.",
+        "Tempi in giorni lavorativi. Lo scaricamento comprende tutte le righe, senza i filtri della tabella."),
+      lapply(nota, function(x) p(class = "text-muted", x)),
+      sopra,
+      DTOutput("tabella_dettaglio")
+    ))
+  }
+
+  output$tabella_dettaglio <- renderDT({
+    x <- dettaglio()
+    req(x)
+    date <- names(x$righe)[vapply(x$righe, inherits, logical(1), "Date")]
+    tab <- datatable(
+      x$righe, rownames = FALSE, filter = "top",
+      options = list(
+        pageLength = 15, dom = "rtip", scrollX = TRUE, order = list(),
+        language = list(info = "_START_–_END_ di _TOTAL_", infoFiltered = "(su _MAX_)",
+                        paginate = list(previous = "Precedente", `next` = "Successiva"))
+      )
+    )
+    # date in grigio, giorni in nero: si legge "data, giorni del tratto che vi termina"
+    if (length(date)) tab <- formatDate(tab, date, "toLocaleDateString", params = list("it-IT")) |>
+      formatStyle(date, color = "#5b6770", whiteSpace = "nowrap")
+    tab
+  })
+
+  # CSV per Excel in italiano: separatore ";", virgola decimale, UTF-8 con
+  # BOM (nessun pacchetto in più sul server)
+  output$scarica_dettaglio <- downloadHandler(
+    filename = function() sprintf("taut_dettaglio_%s.csv", format(Sys.Date(), "%Y%m%d")),
+    content = function(file) {
+      r <- copy(dettaglio()$righe)
+      for (col in names(r)[vapply(r, inherits, logical(1), "Date")]) set(r, j = col, value = format(r[[col]], "%d/%m/%Y"))
+      fwrite(r, file, sep = ";", dec = ",", bom = TRUE, na = "")
+    },
+    contentType = "text/csv"
+  )
+
   riga_riquadri <- function(riep, tipo, sottotitolo, extra = NULL) {
     r <- riep[tipo_accettazione == tipo]
     if (nrow(r) == 0 || r$accettazioni == 0) {
@@ -245,12 +416,46 @@ function(input, output, session) {
       nomi <- c(nomi[1:4], "IN: entro soglia (proposta)", nomi[5:8],
                 sprintf("OUT: invio entro %s gg", SOGLIA_INVIO), sprintf("OUT: RdP entro %s gg dal rientro", SOGLIA_RDP))
     }
+    tabelle$livello <- largo
+    tabelle$livello_per <- liv
     datatable(
-      largo, rownames = FALSE, escape = FALSE, colnames = nomi,
+      largo, rownames = FALSE, escape = FALSE, colnames = nomi, class = "display cliccabile",
+      callback = clic_js("tabella_livello"),
       options = list(pageLength = 25, dom = "ftp", language = list(search = "Cerca:"))
     ) |>
       formatRound(c("mediana_IN", "p90_IN", "mediana_OUT", "p90_OUT", "quota_out"), 1, dec.mark = ",") |>
       formatRound(c("accettazioni_IN", "accettazioni_OUT"), 0, mark = ".", dec.mark = ",")
+  }, server = FALSE)
+
+  # Dettaglio: la colonna cliccata sceglie IN o OUT; dal dipartimento e
+  # dalla struttura si vede anche il riepilogo del livello sotto.
+  LIVELLO_SOTTO <- c(dipartimento = "struttura_complessa", struttura_complessa = "nome_cdc")
+  observeEvent(input$tabella_livello_clic, {
+    x <- riga_cliccata("livello", input$tabella_livello_clic)
+    req(x)
+    liv <- tabelle$livello_per
+    gruppo <- x$riga$gruppo
+    tipo <- if (grepl("_IN$|^target_in$", x$colonna)) "IN" else
+      if (grepl("_OUT$|^quota_out$|^target_invio$|^target_rdp$", x$colonna)) "OUT" else c("IN", "OUT")
+    d <- dati()
+    d <- d[d[[liv]] %in% gruppo & d$tipo_accettazione %in% tipo]
+    req(nrow(d) > 0)
+    sopra <- NULL
+    if (liv %in% names(LIVELLO_SOTTO)) {
+      sotto <- LIVELLO_SOTTO[[liv]]
+      r <- riepilogo(d, per = c(sotto, "tipo_accettazione"))
+      r <- r[order(-r$accettazioni)]
+      sopra <- tagList(
+        tags$h6(paste("Per", tolower(names(LIVELLI)[LIVELLI == sotto]))),
+        tabella_html(data.frame(check.names = FALSE,
+          setNames(list(r[[sotto]]), names(LIVELLI)[LIVELLI == sotto]),
+          Tipo = r$tipo_accettazione, Accettazioni = num(r$accettazioni),
+          `Mediana (giorni lav.)` = num(r$mediana, 1), `90° percentile` = num(r$p90, 1))),
+        tags$h6("Accettazioni")
+      )
+    }
+    apri_dettaglio(sprintf("%s – accettazioni %s", gruppo, paste(tipo, collapse = " e ")),
+                   righe_accettazioni(d), sopra = sopra)
   })
 
   # Ruolo "esegue"
@@ -322,12 +527,24 @@ function(input, output, session) {
       r[, target := html_livello(prendi(entro), prendi(n))]
       nomi <- c(nomi, "Entro la soglia dell'esame (proposta)")
     }
+    tabelle$livello_esegue <- r
+    tabelle$livello_esegue_per <- liv
     datatable(
-      r, rownames = FALSE, escape = FALSE, colnames = nomi,
+      r, rownames = FALSE, escape = FALSE, colnames = nomi, class = "display cliccabile",
+      callback = clic_js("tabella_livello_esegue"),
       options = list(pageLength = 25, dom = "ftp", language = list(search = "Cerca:"))
     ) |>
       formatRound(c("mediana", "p90", "trasferimento"), 1, dec.mark = ",") |>
       formatRound(c("esami", "misurati"), 0, mark = ".", dec.mark = ",")
+  }, server = FALSE)
+
+  observeEvent(input$tabella_livello_esegue_clic, {
+    x <- riga_cliccata("livello_esegue", input$tabella_livello_esegue_clic)
+    req(x)
+    e <- dati_esegue()
+    e <- e[e[[tabelle$livello_esegue_per]] %in% x$riga$gruppo]
+    req(nrow(e) > 0)
+    apri_dettaglio(sprintf("%s – esami eseguiti per altre strutture", x$riga$gruppo), righe_esami(e), unita = "esami")
   })
 
   # --- Andamento ---------------------------------------------------------
@@ -638,58 +855,6 @@ function(input, output, session) {
     tabella_fasi(r, con_tipo = TRUE)
   }, align = "llrrrr")
 
-  # Dalla consegna alla registrazione dell'accettazione
-
-  output$nota_consegna <- renderUI({
-    d <- dati()
-    validate(need(nrow(d) > 0, "Nessuna accettazione nella selezione."))
-    n <- nrow(d)
-    dopo <- sum(d$gc_consegna_acc > 0)
-    senza <- sum(d$fonte_inizio == "accettazione")
-    p(class = "text-muted", sprintf(
-      "Accettazioni nella selezione: %s. In %s (%s) il campione è stato registrato in un giorno successivo a quello della consegna. In %s (%s) la data di consegna non è registrata: per queste l'attesa parte dalla data di accettazione.",
-      num(n), num(dopo), perc(100 * dopo / n), num(senza), perc(100 * senza / n)))
-  })
-
-  output$grafico_consegna <- renderPlot({
-    d <- dati()
-    req(nrow(d) > 0)
-    conteggi <- tabulate(pmin(d$gl_consegna_acc, 5L) + 1L, 6)
-    g <- data.frame(giorni = 0:5, quota = 100 * conteggi / sum(conteggi))
-    ggplot(g, aes(giorni, quota)) +
-      geom_col(fill = "#8a94a1", width = 0.75) +
-      geom_text(aes(label = paste0(num(quota, 1), "%")), vjust = -0.4, size = 3.6, colour = "#5b6573") +
-      scale_x_continuous(breaks = 0:5, labels = c(0:4, "5+")) +
-      scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
-      labs(x = "Giorni lavorativi fra consegna e registrazione", y = "% delle accettazioni") +
-      tema_grafici
-  })
-
-  output$tabella_consegna <- renderDT({
-    d <- dati()
-    req(nrow(d) > 0)
-    unita <- d$nome_cdc
-    somma <- function(x) rowsum(as.numeric(x), unita)[, 1]
-    n <- somma(rep(1, nrow(d)))
-    r <- data.table(
-      unita = names(n), accettazioni = n,
-      dopo = 100 * somma(d$gc_consegna_acc > 0) / n,
-      due = 100 * somma(d$gl_consegna_acc >= 2) / n,
-      media = somma(d$gl_consegna_acc) / n,
-      senza = 100 * somma(d$fonte_inizio == "accettazione") / n
-    )
-    r <- r[order(-dopo)]
-    datatable(
-      r, rownames = FALSE,
-      colnames = c("Centro di costo", "Accettazioni", "Registrate dopo il giorno di consegna (%)",
-                   "Dopo 2 o più giorni lavorativi (%)", "Giorni lavorativi medi", "Senza data di consegna (%)"),
-      options = list(pageLength = 8, dom = "ftp", language = list(search = "Cerca:"), order = list())
-    ) |>
-      formatRound(c("dopo", "due", "senza"), 1, dec.mark = ",") |>
-      formatRound("media", 2, dec.mark = ",") |>
-      formatRound("accettazioni", 0, mark = ".", dec.mark = ",")
-  })
-
   # Accettazioni IN: catena completa, con la programmazione
 
   dati_in <- reactive({
@@ -781,8 +946,9 @@ function(input, output, session) {
     req(r)
     sel <- input$cdc
     t <- r[, .(sportello, laboratorio, esami, acc_esegue, chiude, quota, mediana, p90, prog_inizio, analisi, lab)]
+    tabelle$sportello <- r
     datatable(
-      t, rownames = FALSE,
+      t, rownames = FALSE, class = "display cliccabile", callback = clic_js("tabella_sportello"),
       colnames = c("Sportello", "Laboratorio che esegue", "Esami", "Accettazioni in cui esegue",
                    "Accettazioni che chiude", "Quota (%)", "Attesa: mediana", "Attesa: 90° perc.",
                    "Programm. → inizio: mediana esami", "Analisi: mediana esami", "codice"),
@@ -794,6 +960,21 @@ function(input, output, session) {
       formatStyle("lab", target = "row",
                   fontWeight = styleEqual(c(sel, "nessuno"), c(rep("bold", length(sel)), "normal")),
                   backgroundColor = styleEqual(c(sel, "nessuno"), c(rep("#eef2fb", length(sel)), "white")))
+  }, server = FALSE)
+
+  # Dettaglio: le accettazioni dello sportello chiuse da quel laboratorio
+  # (stessa regola di sportello_dati)
+  observeEvent(input$tabella_sportello_clic, {
+    x <- riga_cliccata("sportello", input$tabella_sportello_clic)
+    req(x)
+    d <- dati()
+    d <- d[d$cdc_accettante == x$riga$cdc_accettante]
+    lab <- fifelse(!is.na(d$vinc_cdc_erogante) & esame_interno(d$cdc_accettante, d$vinc_cdc_erogante),
+                   d$vinc_cdc_erogante, "altre")
+    d <- d[lab == x$riga$lab]
+    req(nrow(d) > 0)
+    apri_dettaglio(sprintf("%s – accettazioni chiuse da %s", x$riga$sportello, x$riga$laboratorio),
+                   righe_accettazioni(d))
   })
 
   # Accettazioni OUT: chi chiude l'accettazione (esterno, interno in
@@ -914,8 +1095,10 @@ function(input, output, session) {
       analisi = mean(vinc_gl_tecnica),
       dopo = mean(vinc_gl_post)
     ), by = per][order(-accettazioni)]
+    tabelle$out_cdc <- r
+    tabelle$out_cdc_per <- per
     datatable(
-      r, rownames = FALSE,
+      r, rownames = FALSE, class = "display cliccabile", callback = clic_js("tabella_out_cdc"),
       colnames = c(if (per == "nome_cdc") "Centro di costo che accetta" else "Centro di costo che esegue",
                    "Accettazioni", "Attesa media", "Consegna → accett.", "Accett. → programm.",
                    "Programm. → invio", "Trasferimento", "Carico → inizio", "Analisi", "Dopo l'analisi"),
@@ -924,6 +1107,23 @@ function(input, output, session) {
     ) |>
       formatRound(3:10, 1, dec.mark = ",") |>
       formatRound("accettazioni", 0, mark = ".", dec.mark = ",")
+  }, server = FALSE)
+
+  # Dettaglio: stesse accettazioni della riga (OUT chiuse da un esame
+  # esterno, con tutti i tratti del percorso)
+  observeEvent(input$tabella_out_cdc_clic, {
+    x <- riga_cliccata("out_cdc", input$tabella_out_cdc_clic)
+    req(x)
+    per <- tabelle$out_cdc_per
+    d <- dati()
+    d <- d[d$tipo_accettazione == "OUT" & d$vinc_out %in% TRUE]
+    d <- d[complete.cases(d[, names(ETICHETTE_FASI_OUT), with = FALSE])]
+    chi <- if (per == "nome_cdc") d$nome_cdc else nome_cdc_da_codice(d$vinc_cdc_erogante)
+    d <- d[chi %in% x$riga[[per]]]
+    req(nrow(d) > 0)
+    apri_dettaglio(sprintf("%s – accettazioni OUT, percorso del campione (%s)", x$riga[[per]],
+                           if (per == "nome_cdc") "centro che accetta" else "centro che esegue"),
+                   righe_accettazioni(d, percorso_out = TRUE))
   })
 
   output$tabella_esami <- renderDT({
@@ -939,14 +1139,28 @@ function(input, output, session) {
     r$quota <- 100 * r$accettazioni / sum(r$accettazioni)
     setDT(r)
     setorder(r, -accettazioni)
+    t <- r[, .(esame, erogante, accettazioni, quota, mediana, p90, analisi)]
+    tabelle$esami <- t
+    tabelle$esami_tipo <- input$tipo_esami
     datatable(
-      r[, .(esame, erogante, accettazioni, quota, mediana, p90, analisi)], rownames = FALSE,
+      t, rownames = FALSE, class = "display cliccabile", callback = clic_js("tabella_esami"),
       colnames = c("Esame che chiude per ultimo", "Centro di costo che esegue", "Accettazioni", "Quota (%)",
                    "Attesa: mediana", "Attesa: 90° perc.", "Durata analisi: mediana"),
       options = list(pageLength = 15, dom = "ftp", language = list(search = "Cerca:"))
     ) |>
       formatRound(c("quota", "mediana", "p90", "analisi"), 1, dec.mark = ",") |>
       formatRound("accettazioni", 0, mark = ".", dec.mark = ",")
+  }, server = FALSE)
+
+  observeEvent(input$tabella_esami_clic, {
+    x <- riga_cliccata("esami", input$tabella_esami_clic)
+    req(x)
+    d <- dati()
+    d <- d[d$tipo_accettazione == tabelle$esami_tipo & d$vinc_esame %in% x$riga$esame &
+             nome_cdc_da_codice(d$vinc_cdc_erogante) %in% x$riga$erogante]
+    req(nrow(d) > 0)
+    apri_dettaglio(sprintf("%s (%s) – accettazioni %s che chiude per ultimo", x$riga$esame, x$riga$erogante, tabelle$esami_tipo),
+                   righe_accettazioni(d))
   })
 
   # Ruolo "esegue": tratti dell'esame ricevuto
@@ -990,15 +1204,16 @@ function(input, output, session) {
       carico_fine = quant(gl_carico_fine, 0.5),
       carico_fine_p90 = quant(gl_carico_fine, 0.9)
     ), by = .(inviante = nome_cdc_da_codice(cdc_accettante))][order(-esami)]
+    tabelle$esegue_invianti <- r
     datatable(
-      r, rownames = FALSE,
+      r, rownames = FALSE, class = "display cliccabile", callback = clic_js("tabella_esegue_invianti"),
       colnames = c("Centro di costo che invia", "Esami ricevuti", "con presa in carico", "Trasferimento: mediana",
                    "Carico → fine analisi: mediana", "Carico → fine analisi: 90° perc."),
       options = list(pageLength = 10, dom = "ftp", language = list(search = "Cerca:"))
     ) |>
       formatRound(4:6, 1, dec.mark = ",") |>
       formatRound(c("esami", "misurati"), 0, mark = ".", dec.mark = ",")
-  })
+  }, server = FALSE)
 
   output$tabella_esegue_esami <- renderDT({
     e <- dati_esegue()
@@ -1009,14 +1224,207 @@ function(input, output, session) {
       carico_fine_p90 = quant(gl_carico_fine, 0.9),
       analisi = quant(gl_tecnica, 0.5)
     ), by = .(esame = nome_prodotto, erogante = nome_erogante)][order(-esami)]
+    tabelle$esegue_esami <- r
     datatable(
-      r, rownames = FALSE,
+      r, rownames = FALSE, class = "display cliccabile", callback = clic_js("tabella_esegue_esami"),
       colnames = c("Esame", "Centro di costo che esegue", "Esami ricevuti", "Carico → fine analisi: mediana",
                    "Carico → fine analisi: 90° perc.", "Durata analisi: mediana"),
       options = list(pageLength = 10, dom = "ftp", language = list(search = "Cerca:"))
     ) |>
       formatRound(4:6, 1, dec.mark = ",") |>
       formatRound("esami", 0, mark = ".", dec.mark = ",")
+  }, server = FALSE)
+
+  observeEvent(input$tabella_esegue_invianti_clic, {
+    x <- riga_cliccata("esegue_invianti", input$tabella_esegue_invianti_clic)
+    req(x)
+    e <- dati_esegue()
+    e <- e[nome_cdc_da_codice(e$cdc_accettante) %in% x$riga$inviante]
+    req(nrow(e) > 0)
+    apri_dettaglio(sprintf("Esami ricevuti da %s", x$riga$inviante), righe_esami(e), unita = "esami")
+  })
+
+  observeEvent(input$tabella_esegue_esami_clic, {
+    x <- riga_cliccata("esegue_esami", input$tabella_esegue_esami_clic)
+    req(x)
+    e <- dati_esegue()
+    e <- e[e$nome_prodotto %in% x$riga$esame & e$nome_erogante %in% x$riga$erogante]
+    req(nrow(e) > 0)
+    apri_dettaglio(sprintf("%s (%s) – esami eseguiti per altre strutture", x$riga$esame, x$riga$erogante),
+                   righe_esami(e), unita = "esami")
+  })
+
+  # --- Data prevista (richiesta del 29/11/2026) ----------------------------
+  # Simulazione: per ogni accettazione consolidata la data che si sarebbe
+  # prevista dalla consegna (metodo-target/data_prevista.R; la stima alla
+  # programmazione è tolta dall'app, decisione dell'utente del 30/11/2026), confrontata con il Rapporto di Prova. Data
+  # rispettata = scarto <= 0 (scarto = giorni effettivi - giorni attesi).
+
+  COLORE_CONSEGNA <- "#3a55a4"
+
+  dati_prevista <- reactive({
+    req(HA_PREVISTA)
+    consolidate(dati())
+  })
+
+  # Una riga per gruppo (per = NULL: tutta la selezione). Conteggi con
+  # rowsum, mediane con quantili_lista (vedi taut_app_funzioni.R).
+  riepilogo_prevista <- function(d, per = NULL) {
+    g <- codici_gruppo(d, per)
+    somma <- function(x) as.vector(rowsum(as.numeric(x), g$id, reorder = TRUE))
+    c1 <- !is.na(d$scarto_consegna)
+    r <- as.data.table(g$chiavi)
+    if (!length(per)) r <- data.table(tutti = "Selezione")
+    r[, `:=`(
+      accettazioni = somma(rep(1, nrow(d))),
+      con_data = somma(c1), rispettata = somma(c1 & d$scarto_consegna <= 0),
+      oltre5 = somma(c1 & d$scarto_consegna > 5)
+    )]
+    chiave_r <- if (length(per)) do.call(paste, c(unname(as.list(r[, ..per])), sep = "\r")) else "1"
+    mediana_di <- function(col) {
+      q <- quantili_lista(d, col, per, c(m = 0.5))
+      k <- if (length(per)) do.call(paste, c(unname(q[per]), sep = "\r")) else "1"
+      q$m[match(chiave_r, k)]
+    }
+    r[, `:=`(attesi = mediana_di("attesi_consegna"), effettivi = mediana_di("tempo_attesa"))]
+    r[]
+  }
+  quota <- function(a, b) fifelse(b > 0, 100 * a / b, NA_real_)
+
+  output$box_prevista <- renderUI({
+    d <- dati_prevista()
+    if (nrow(d) == 0) return(div(class = "alert alert-secondary", "Nessuna accettazione consolidata nella selezione."))
+    r <- riepilogo_prevista(d)
+    ritardi1 <- d$scarto_consegna[!is.na(d$scarto_consegna) & d$scarto_consegna > 0]
+    tagList(
+      gruppo_riquadri(COLORE_CONSEGNA, "Data prevista dalla consegna",
+                      sprintf("con gli esami richiesti · %s accettazioni consolidate, %s senza riferimento per nessun esame",
+                              num(r$accettazioni), num(r$accettazioni - r$con_data)),
+                      list(
+                        `Data rispettata` = perc(quota(r$rispettata, r$con_data)),
+                        `Giorni attesi · effettivi (mediana)` = paste(num(r$attesi, 1), "·", num(r$effettivi, 1)),
+                        `Ritardo: mediana dei ritardi (giorni)` = num(quant(ritardi1, 0.5), 1),
+                        `Oltre 5 giorni di ritardo` = perc(quota(r$oltre5, r$con_data))
+                      ))
+    )
+  })
+
+  output$grafico_prevista <- renderPlot({
+    d <- dati_prevista()
+    s1 <- d$scarto_consegna[!is.na(d$scarto_consegna)]
+    validate(need(length(s1) > 0, "Nessuna accettazione consolidata con data prevista nella selezione."))
+    n <- tabulate(pmin(pmax(s1, -16L), 16L) + 17L, 33)
+    g <- data.frame(scarto = -16:16, quota = 100 * n / length(s1))
+    g$esito <- factor(ifelse(g$scarto <= 0, "Data rispettata", "In ritardo"), c("Data rispettata", "In ritardo"))
+    ggplot(g, aes(scarto, quota, fill = esito)) +
+      geom_col(width = 0.8) +
+      geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey40") +
+      scale_fill_manual(values = c(`Data rispettata` = "#2a9d8f", `In ritardo` = "#c0504d"), name = NULL) +
+      scale_x_continuous(breaks = c(-16, -10, -5, 0, 5, 10, 16), labels = c("≤ −16", "−10", "−5", "0", "+5", "+10", "≥ +16")) +
+      labs(x = "Giorni effettivi − giorni attesi", y = "% delle accettazioni") +
+      tema_grafici + theme(legend.position = "top")
+  })
+
+  output$tabella_prevista_mese <- renderTable({
+    d <- dati_prevista()
+    validate(need(nrow(d) > 0, "Nessuna accettazione consolidata nella selezione."))
+    r <- riepilogo_prevista(d, "mese")
+    data.frame(`Mese di consegna` = r$mese, Accettazioni = num(r$accettazioni),
+               `Data rispettata` = perc(quota(r$rispettata, r$con_data)),
+               `Oltre 5 giorni di ritardo` = perc(quota(r$oltre5, r$con_data)),
+               check.names = FALSE)
+  }, align = "lrrr")
+
+  output$tabella_prevista_livello <- renderDT({
+    d <- dati_prevista()
+    validate(need(nrow(d) > 0, "Nessuna accettazione consolidata nella selezione."))
+    liv <- input$livello_prevista
+    r <- riepilogo_prevista(d, liv)
+    setnames(r, liv, "gruppo")
+    r[, `:=`(q1 = quota(rispettata, con_data), q5 = quota(oltre5, con_data))]
+    setorder(r, -accettazioni)
+    tabelle$prevista_livello <- r
+    tabelle$prevista_livello_per <- liv
+    datatable(
+      r[, .(gruppo, accettazioni, attesi, effettivi, q1, q5)], rownames = FALSE,
+      class = "display cliccabile", callback = clic_js("tabella_prevista_livello"),
+      colnames = c(names(LIVELLI)[LIVELLI == liv], "Accettazioni", "Attesi: mediana", "Effettivi: mediana",
+                   "Data rispettata (%)", "Oltre 5 gg di ritardo (%)"),
+      options = list(pageLength = 10, dom = "ftp", language = list(search = "Cerca:"))
+    ) |>
+      formatRound(c("attesi", "effettivi", "q1", "q5"), 1, dec.mark = ",") |>
+      formatRound("accettazioni", 0, mark = ".", dec.mark = ",")
+  }, server = FALSE)
+
+  output$tabella_prevista_esami <- renderDT({
+    d <- dati_prevista()
+    d <- d[!is.na(d$esame_data_consegna)]
+    validate(need(nrow(d) > 0, "Nessuna accettazione consolidata con data prevista nella selezione."))
+    r <- riepilogo_prevista(d, "esame_data_consegna")
+    p90 <- quantili_lista(d, "tempo_attesa", "esame_data_consegna", c(p90 = 0.9))
+    r[, effettivi_p90 := p90$p90[match(esame_data_consegna, p90$esame_data_consegna)]]
+    r[, `:=`(q1 = quota(rispettata, con_data), q5 = quota(oltre5, con_data), peso = 100 * accettazioni / sum(accettazioni))]
+    setorder(r, -accettazioni)
+    tabelle$prevista_esami <- r
+    datatable(
+      r[, .(esame_data_consegna, accettazioni, peso, attesi, effettivi, effettivi_p90, q1, q5)], rownames = FALSE,
+      class = "display cliccabile", callback = clic_js("tabella_prevista_esami"),
+      colnames = c("Esame che fissa la data", "Accettazioni", "Quota (%)", "Attesi: mediana", "Effettivi: mediana",
+                   "Effettivi: 90° perc.", "Data rispettata (%)", "Oltre 5 gg di ritardo (%)"),
+      options = list(pageLength = 10, dom = "ftp", language = list(search = "Cerca:"))
+    ) |>
+      formatRound(c("peso", "attesi", "effettivi", "effettivi_p90", "q1", "q5"), 1, dec.mark = ",") |>
+      formatRound("accettazioni", 0, mark = ".", dec.mark = ",")
+  }, server = FALSE)
+
+  # Dettaglio della pagina Data prevista: il clic su una riga delle due
+  # tabelle aggregate filtra la tabella "Accettazione per accettazione"
+  # (che è già il dettaglio) e la porta in vista.
+  filtro_prevista <- reactiveVal(NULL)
+  observeEvent(input$tabella_prevista_livello_clic, {
+    x <- riga_cliccata("prevista_livello", input$tabella_prevista_livello_clic)
+    req(x)
+    filtro_prevista(list(colonna = tabelle$prevista_livello_per, valore = x$riga$gruppo,
+                         etichetta = paste0(names(LIVELLI)[LIVELLI == tabelle$prevista_livello_per], ": ", x$riga$gruppo)))
+    session$sendCustomMessage("scorri", "tabella_prevista_acc")
+  })
+  observeEvent(input$tabella_prevista_esami_clic, {
+    x <- riga_cliccata("prevista_esami", input$tabella_prevista_esami_clic)
+    req(x)
+    filtro_prevista(list(colonna = "esame_data_consegna", valore = x$riga$esame_data_consegna,
+                         etichetta = paste("Esame che fissa la data:", x$riga$esame_data_consegna)))
+    session$sendCustomMessage("scorri", "tabella_prevista_acc")
+  })
+  observeEvent(input$togli_filtro_prevista, filtro_prevista(NULL))
+
+  output$filtro_prevista_nota <- renderUI({
+    f <- filtro_prevista()
+    if (is.null(f)) return(p(class = "text-muted small", "Clic su una riga delle tabelle sopra per vedere qui solo le sue accettazioni."))
+    div(class = "alert alert-info d-flex justify-content-between align-items-center py-2",
+        span("Solo le accettazioni con ", tags$b(f$etichetta)),
+        actionButton("togli_filtro_prevista", "Mostra tutte", class = "btn-sm btn-outline-secondary"))
+  })
+
+  output$tabella_prevista_acc <- renderDT({
+    d <- dati_prevista()
+    f <- filtro_prevista()
+    if (!is.null(f)) d <- d[d[[f$colonna]] %in% f$valore]
+    validate(need(nrow(d) > 0, "Nessuna accettazione consolidata nella selezione."))
+    esito <- function(s) fifelse(is.na(s), "–", fifelse(s < 0, "In anticipo", fifelse(s == 0, "Nel giorno previsto", "In ritardo")))
+    t <- data.table(
+      accettazione = sub("_", "/", d$chiave, fixed = TRUE), centro = d$nome_cdc, tipo = d$tipo_accettazione,
+      consegna = d$data_inizio, esami = d$esami, esame = d$esame_data_consegna,
+      attesi = d$attesi_consegna, prevista = d$data_prevista_consegna, rdp = d$data_rdp, effettivi = d$tempo_attesa,
+      scarto = d$scarto_consegna, esito = esito(d$scarto_consegna)
+    )
+    setorder(t, -scarto, na.last = TRUE)
+    datatable(
+      t, rownames = FALSE, filter = "top",
+      colnames = c("Accettazione", "Centro di costo", "Tipo", "Consegna", "Esami", "Esame che fissa la data",
+                   "Giorni attesi", "Data prevista", "Rapporto di Prova", "Giorni effettivi", "Scarto", "Esito"),
+      options = list(pageLength = 15, dom = "tip", scrollX = TRUE, language = list(info = "_START_–_END_ di _TOTAL_"))
+    ) |>
+      formatDate(c("consegna", "prevista", "rdp"), method = "toLocaleDateString", params = list("it-IT"))
   })
 
   # --- Metodo ------------------------------------------------------------------
@@ -1078,7 +1486,10 @@ function(input, output, session) {
           sprintf("obiettivo raggiunto con almeno il 90%% entro soglia, cioè lavorando come la norma dell'Istituto; oltre l'obiettivo con almeno il 95%% (livello sfidante); vicino all'obiettivo dall'85%%; sotto l'obiettivo sotto l'85%%. Il livello non è mostrato con meno di %s casi. Le quote si calcolano sulle sole accettazioni consolidate del periodo selezionato e con una soglia; gli esami eseguiti per altri con meno di 30 casi dal 27/07/2026 non hanno soglia.", MIN_CASI_LIVELLO)),
         if (HA_SOGLIE) tags$li(tags$b("Avvertenze sulla proposta: "),
           "le soglie sono stimate sugli stessi dati che giudicano, quindi la quota dell'Istituto sta vicino al 90% per costruzione: conta il confronto fra centri. Per gli esami eseguiti da un solo laboratorio (centri chimici) la soglia coincide con i tempi di quel laboratorio. I laboratori dietro uno sportello di reparto non hanno un indicatore proprio come chi accetta: vale quello dello sportello. L'indicatore di chi esegue per altri oggi distingue poco fra i centri e si basa su quattro mesi di dati.")
-        else tags$li(tags$b("Nessun target: "), "questa versione descrive i tempi e non contiene soglie né obiettivi.")
+        else tags$li(tags$b("Nessun target: "), "questa versione descrive i tempi e non contiene soglie né obiettivi."),
+        if (HA_PREVISTA) tags$li(tags$b("Data prevista (simulazione): "),
+          sprintf("per ogni esame richiesto, il tempo entro cui l'Istituto arriva dalla consegna alla fine dell'analisi nel %s%% dei casi (per settore, esame ed esecuzione in sede o altrove; sotto i %s casi per esame e sede); per l'accettazione vale l'esame più lungo, la stessa regola della soglia dell'accettazione. A differenza della soglia, i riferimenti di ogni mese sono stimati sulle consegne dei %s mesi precedenti, consolidate all'inizio del mese: la simulazione usa solo quello che si sarebbe saputo in quel momento. Esami aggiunti dopo la consegna (conferme, antibiogrammi) non sono distinguibili nei dati: la data alla consegna li comprende come se fossero stati richiesti subito.",
+                  100 * PREVISTA_META$percentile, PREVISTA_META$osservazioni_minime, PREVISTA_META$mesi_finestra))
       ),
       p(class = "text-muted",
         sprintf("Dati aggiornati al %s. Campioni consegnati dal %s.", data_it(meta$data_dati), data_it(meta$inizio_perimetro)))

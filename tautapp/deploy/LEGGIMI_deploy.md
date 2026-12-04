@@ -18,7 +18,7 @@ Contenuto di ciascuna cartella:
 
 ```
 global.R  ui.R  server.R  R/  www/  VERSIONE.txt  restart.txt
-dati/     i nove .rds: li porta ogni mattina la routine (tautapp/routine_server/), non si caricano a mano
+dati/     i dieci .rds: li porta ogni mattina la routine (tautapp/routine_server/), non si caricano a mano
 ```
 
 L'app non ha database, credenziali o file scritti a runtime: basta leggere `dati/`.

@@ -1,0 +1,213 @@
+
+Caricamento pacchetto: 'bslib'
+
+Il seguente oggetto è mascherato da 'package:utils':
+
+    page
+
+
+Caricamento pacchetto: 'DT'
+
+I seguenti oggetti sono mascherati da 'package:shiny':
+
+    dataTableOutput, renderDataTable
+
+periodo 2026-07-27 2026-10-13  soglie invio 5  rdp 2 
+
+== ISTITUTO
+     acc    IN   OUT quota_out med_in p90_in med_out p90_out  n_in in_ok n_inv inv_ok n_rdp rdp_ok  rete              liv_in             liv_inv             liv_rdp
+   <int> <int> <int>     <num>  <num>  <num>   <num>   <num> <int> <num> <int>  <num> <int>  <num> <num>              <char>              <char>              <char>
+1: 44502 26800 17702      39.8      3      7       5      11 26455  90.9 17498   92.2 16914   93.6  88.7 Obiettivo raggiunto Obiettivo raggiunto Obiettivo raggiunto
+   esami strutture   med   p90  n_es es_ok              liv_es
+   <int>     <int> <num> <num> <int> <num>              <char>
+1: 41440        26     1     4 37126  94.5 Obiettivo raggiunto
+   n_prev rispettata oltre5 attesi_med effettivi_med
+    <int>      <num>  <num>      <num>         <num>
+1:  43435       88.5    1.5          5             3
+
+== DIPARTIMENTI (accetta)
+                                       dipartimento   acc    IN   OUT quota_out med_in p90_in med_out p90_out  n_in in_ok n_inv inv_ok n_rdp rdp_ok  rete               liv_in              liv_inv             liv_rdp
+                                             <char> <int> <int> <int>     <num>  <num>  <num>   <num>   <num> <int> <num> <int>  <num> <int>  <num> <num>               <char>               <char>              <char>
+1:         Dipartimento Area Territoriale Lombardia 19915 10515  9400      47.2      2      5       5      13 10504  91.4  9332   89.8  8928   92.4  86.4  Obiettivo raggiunto Vicino all'obiettivo Obiettivo raggiunto
+2:    Dipartimento Area Territoriale Emilia Romagna 15865  7972  7893      49.8      2      5       4       9  7933  92.8  7785   95.7  7643   95.4  91.6  Obiettivo raggiunto    Oltre l'obiettivo   Oltre l'obiettivo
+3:     Dipartimento Sicurezza Alimentare e Ambiente  6658  6323   335       5.0      5     14       5      14  6064  87.9   317   83.9   285   84.2  84.6 Vicino all'obiettivo    Sotto l'obiettivo   Sotto l'obiettivo
+4: Dipartimento Salute, Benessere Animale, Ambiente  1975  1914    61       3.1      2      4      16      32  1884  90.7    51   41.2    57   77.2  86.4  Obiettivo raggiunto    Sotto l'obiettivo   Sotto l'obiettivo
+5:               Dipartimento Ricerca e Innovazione    89    76    13      14.6     16     31       1       6    70  78.6    13   69.2     1    0.0 100.0    Sotto l'obiettivo   Casi insufficienti  Casi insufficienti
+
+== DIPARTIMENTI (esegue per altri)
+                                       dipartimento esami strutture   med   p90  n_es es_ok              liv_es
+                                             <char> <int>     <int> <num> <num> <int> <num>              <char>
+1: Dipartimento Salute, Benessere Animale, Ambiente 17531        23     1     4 16002  94.2 Obiettivo raggiunto
+2:    Dipartimento Area Territoriale Emilia Romagna 12312        19     1     4 10837  94.3 Obiettivo raggiunto
+3:         Dipartimento Area Territoriale Lombardia  8110        19     1     4  7443  95.6   Oltre l'obiettivo
+4:     Dipartimento Sicurezza Alimentare e Ambiente  2779        21     2    10  2187  93.8 Obiettivo raggiunto
+5:               Dipartimento Ricerca e Innovazione   708        17    10    14   657  93.5 Obiettivo raggiunto
+
+== DIPARTIMENTI (data prevista alla consegna)
+                                       dipartimento n_prev rispettata oltre5 attesi_med effettivi_med
+                                             <char>  <int>      <num>  <num>      <num>         <num>
+1:         Dipartimento Area Territoriale Lombardia  19761       87.7    1.3          4             3
+2:    Dipartimento Area Territoriale Emilia Romagna  15611       91.1    1.3          5             3
+3:     Dipartimento Sicurezza Alimentare e Ambiente   6172       85.3    2.4          7             5
+4: Dipartimento Salute, Benessere Animale, Ambiente   1809       86.5    1.7          3             2
+5:               Dipartimento Ricerca e Innovazione     82       79.3    8.5         26            15
+
+== CENTRI DI COSTO CHE ACCETTANO
+                                        dipartimento    cdc                                                             nome_cdc   acc    IN   OUT quota_out med_in p90_in med_out p90_out  n_in in_ok n_inv inv_ok n_rdp rdp_ok
+                                              <char> <char>                                                               <char> <int> <int> <int>     <num>  <num>  <num>   <num>   <num> <int> <num> <int>  <num> <int>  <num>
+ 1:    Dipartimento Area Territoriale Emilia Romagna   5210                                           Sede Territoriale di Forlì  3822  2615  1207      31.6    3.0    5.0     5.0    11.0  2608  92.7  1202   89.9  1125   94.9
+ 2:    Dipartimento Area Territoriale Emilia Romagna   5320                                           Sede Territoriale di Parma  2777   941  1836      66.1    3.0    5.0     3.0     8.0   940  91.0  1808   97.5  1801   96.6
+ 3:    Dipartimento Area Territoriale Emilia Romagna   5400                                   Sede Territoriale di Reggio Emilia  2655  1491  1164      43.8    2.0    4.0     4.0    10.0  1471  97.5  1153   98.0  1127   96.5
+ 4:    Dipartimento Area Territoriale Emilia Romagna   5130                                          Sede Territoriale di Modena  2543  1320  1223      48.1    2.0    5.0     4.0     8.0  1316  91.9  1213   96.7  1176   94.7
+ 5:    Dipartimento Area Territoriale Emilia Romagna   5110                                         Sede Territoriale di Bologna  1882  1022   860      45.7    2.0    7.0     4.0    14.0  1016  92.1   826   93.8   839   93.2
+ 6:    Dipartimento Area Territoriale Emilia Romagna   5312                                        Sede Territoriale di Piacenza  1433   412  1021      71.2    3.0    5.0     2.0     7.0   411  94.9  1003   98.8  1006   97.8
+ 7:    Dipartimento Area Territoriale Emilia Romagna   5120                                         Sede Territoriale di Ferrara   609   171   438      71.9    3.0    7.0     4.0    11.0   171  69.0   436   91.1   425   93.4
+ 8:    Dipartimento Area Territoriale Emilia Romagna   5220                                         Sede Territoriale di Ravenna   144     0   144     100.0     NA     NA     5.0     8.0     0    NA   144  100.0   144   84.7
+ 9:         Dipartimento Area Territoriale Lombardia   6500                                         Sede Territoriale di Brescia  5182  2737  2445      47.2    2.0    4.0     5.0    11.0  2735  93.6  2427   93.4  2303   93.4
+10:         Dipartimento Area Territoriale Lombardia   6410                                            Sede Territoriale di Lodi  3008  1941  1067      35.5    2.0    5.0     5.0    10.0  1938  92.3  1065   93.6  1019   88.0
+11:         Dipartimento Area Territoriale Lombardia   6220                                         Sede Territoriale di Mantova  2972  1751  1221      41.1    2.0    5.0     5.0    10.0  1749  86.0  1207   93.3  1133   92.1
+12:         Dipartimento Area Territoriale Lombardia   6110                                         Sede Territoriale di Bergamo  2105   866  1239      58.9    0.0    4.0     5.0    12.0   866  95.5  1228   94.5  1183   98.1
+13:         Dipartimento Area Territoriale Lombardia   6130                                         Sede Territoriale di Sondrio  1716   747   969      56.5    1.0    4.0     9.0    36.0   747  91.0   965   59.9   941   82.9
+14:         Dipartimento Area Territoriale Lombardia   6210                                         Sede Territoriale di Cremona  1569   878   691      44.0    3.0    5.0     6.0    10.0   878  89.5   688   93.8   634   91.8
+15:         Dipartimento Area Territoriale Lombardia   6420                                          Sede Territoriale di Milano  1257   498   759      60.4    3.0    7.0     6.0    11.0   497  88.3   754   86.1   715   96.1
+16:         Dipartimento Area Territoriale Lombardia   6120                                          Sede Territoriale di Binago  1151   582   569      49.4    1.0    3.0     4.0    14.0   580  93.3   562   96.3   562   92.5
+17:         Dipartimento Area Territoriale Lombardia   6300                                           Sede Territoriale di Pavia   955   515   440      46.1    1.0    3.6     4.0    11.0   514  92.8   436   96.1   438   97.3
+18:               Dipartimento Ricerca e Innovazione   3300                                               Epidemiologia Genomica    77    64    13      16.9   17.5   31.0     1.0     6.0    62  82.3    13   69.2     1    0.0
+19:               Dipartimento Ricerca e Innovazione   3200                       Laboratorio Studi sull'ambiente ed Autenticità    12    12     0       0.0    5.5    9.8      NA      NA     8  50.0     0     NA     0     NA
+20: Dipartimento Salute, Benessere Animale, Ambiente   41CC                             Sportello di reparto – Reparto Virologia  1291  1273    18       1.4    2.0    4.0    15.5    67.3  1261  89.9    10   80.0    14   57.1
+21: Dipartimento Salute, Benessere Animale, Ambiente   4330                                          Batteriologia Specializzata   375   343    32       8.5    3.0   10.0    17.5    32.0   343  93.0    32   12.5    32   81.2
+22: Dipartimento Salute, Benessere Animale, Ambiente   43CC Sportello di reparto – Reparto Tecnologie Biologiche Applicate (TBA)   142   142     0       0.0    1.5    3.0      NA      NA   133  95.5     0     NA     0     NA
+23: Dipartimento Salute, Benessere Animale, Ambiente   44CC                 Sportello di reparto – Reparto Officina Farmaceutica    85    83     2       2.4    1.0    3.0     0.5     0.9    78  91.0     0     NA     2  100.0
+24: Dipartimento Salute, Benessere Animale, Ambiente   42CC               Sportello di reparto – Reparto Virus Vescicolari e TSE    54    54     0       0.0    2.0    3.0      NA      NA    53  90.6     0     NA     0     NA
+25: Dipartimento Salute, Benessere Animale, Ambiente   4120                      Laboratorio  di diagnostica TSE e biotecnologie    28    19     9      32.1    3.0    5.2     3.0     9.8    16  56.2     9  100.0     9   88.9
+26:     Dipartimento Sicurezza Alimentare e Ambiente   45CC                    Sportello di reparto – Chimica Alimenti e Mangimi  3303  3279    24       0.7    6.0   17.0    13.0    22.4  3143  89.6    23   91.3    24   91.7
+27:     Dipartimento Sicurezza Alimentare e Ambiente   550C     Sportello di reparto – Reparto Chimico degli Alimenti ( Bologna)  1732  1681    51       2.9    5.0   13.0    10.0    21.0  1579  91.6    36  100.0    39   43.6
+28:     Dipartimento Sicurezza Alimentare e Ambiente   46CC                    Sportello di reparto – Reparto Controllo Alimenti  1054   949   105      10.0    4.0    7.0     7.0    13.0   928  80.6   104   52.9    67   68.7
+29:     Dipartimento Sicurezza Alimentare e Ambiente   47CC                   Sportello di reparto – Reparto Produzione Primaria   569   414   155      27.2    2.0    4.7     3.0     8.0   414  76.8   154  100.0   155  100.0
+                                        dipartimento    cdc                                                             nome_cdc   acc    IN   OUT quota_out med_in p90_in med_out p90_out  n_in in_ok n_inv inv_ok n_rdp rdp_ok
+                                              <char> <char>                                                               <char> <int> <int> <int>     <num>  <num>  <num>   <num>   <num> <int> <num> <int>  <num> <int>  <num>
+     rete               liv_in              liv_inv              liv_rdp
+    <num>               <char>               <char>               <char>
+ 1:  88.2  Obiettivo raggiunto Vicino all'obiettivo  Obiettivo raggiunto
+ 2:  93.6  Obiettivo raggiunto    Oltre l'obiettivo    Oltre l'obiettivo
+ 3:  94.1    Oltre l'obiettivo    Oltre l'obiettivo    Oltre l'obiettivo
+ 4:  90.9  Obiettivo raggiunto    Oltre l'obiettivo  Obiettivo raggiunto
+ 5:  88.9  Obiettivo raggiunto  Obiettivo raggiunto  Obiettivo raggiunto
+ 6:  93.3  Obiettivo raggiunto    Oltre l'obiettivo    Oltre l'obiettivo
+ 7:  91.1    Sotto l'obiettivo  Obiettivo raggiunto  Obiettivo raggiunto
+ 8:  87.5   Casi insufficienti    Oltre l'obiettivo    Sotto l'obiettivo
+ 9:  93.5  Obiettivo raggiunto  Obiettivo raggiunto  Obiettivo raggiunto
+10:  83.7  Obiettivo raggiunto  Obiettivo raggiunto Vicino all'obiettivo
+11:  73.6 Vicino all'obiettivo  Obiettivo raggiunto  Obiettivo raggiunto
+12:  88.8    Oltre l'obiettivo  Obiettivo raggiunto    Oltre l'obiettivo
+13:  85.3  Obiettivo raggiunto    Sotto l'obiettivo    Sotto l'obiettivo
+14:  83.8 Vicino all'obiettivo  Obiettivo raggiunto  Obiettivo raggiunto
+15:  86.0 Vicino all'obiettivo Vicino all'obiettivo    Oltre l'obiettivo
+16:  89.2  Obiettivo raggiunto    Oltre l'obiettivo  Obiettivo raggiunto
+17:  85.2  Obiettivo raggiunto    Oltre l'obiettivo    Oltre l'obiettivo
+18: 100.0    Sotto l'obiettivo   Casi insufficienti   Casi insufficienti
+19:    NA   Casi insufficienti   Casi insufficienti   Casi insufficienti
+20:  61.1 Vicino all'obiettivo   Casi insufficienti   Casi insufficienti
+21:  96.9  Obiettivo raggiunto    Sotto l'obiettivo    Sotto l'obiettivo
+22:    NA    Oltre l'obiettivo   Casi insufficienti   Casi insufficienti
+23:    NA  Obiettivo raggiunto   Casi insufficienti   Casi insufficienti
+24:    NA  Obiettivo raggiunto   Casi insufficienti   Casi insufficienti
+25: 100.0   Casi insufficienti   Casi insufficienti   Casi insufficienti
+26:  36.4 Vicino all'obiettivo   Casi insufficienti   Casi insufficienti
+27:  96.1  Obiettivo raggiunto    Oltre l'obiettivo    Sotto l'obiettivo
+28:  77.1    Sotto l'obiettivo    Sotto l'obiettivo    Sotto l'obiettivo
+29:  92.9    Sotto l'obiettivo    Oltre l'obiettivo    Oltre l'obiettivo
+     rete               liv_in              liv_inv              liv_rdp
+    <num>               <char>               <char>               <char>
+
+== CENTRI DI COSTO CHE ESEGUONO PER ALTRI
+                                        dipartimento    cdc                                                        nome_cdc esami strutture   med   p90  n_es es_ok               liv_es
+                                              <char> <char>                                                          <char> <int>     <int> <num> <num> <int> <num>               <char>
+ 1:    Dipartimento Area Territoriale Emilia Romagna   5110                                    Sede Territoriale di Bologna  2921        16     1   4.0  2678  93.3  Obiettivo raggiunto
+ 2:    Dipartimento Area Territoriale Emilia Romagna   5400                              Sede Territoriale di Reggio Emilia  2599        17     1   2.0  2225  95.5    Oltre l'obiettivo
+ 3:    Dipartimento Area Territoriale Emilia Romagna   5320                                      Sede Territoriale di Parma  2175        11     2   5.0  2041  91.2  Obiettivo raggiunto
+ 4:    Dipartimento Area Territoriale Emilia Romagna   5130                                     Sede Territoriale di Modena  2097        10     0   1.0  1991  94.9  Obiettivo raggiunto
+ 5:    Dipartimento Area Territoriale Emilia Romagna   5312                                   Sede Territoriale di Piacenza  1185         9     2   3.0   869  95.5    Oltre l'obiettivo
+ 6:    Dipartimento Area Territoriale Emilia Romagna   5210                                      Sede Territoriale di Forlì  1064        12     1   3.0   888  98.5    Oltre l'obiettivo
+ 7:    Dipartimento Area Territoriale Emilia Romagna   5120                                    Sede Territoriale di Ferrara   271         5     1   3.0   145  97.9    Oltre l'obiettivo
+ 8:         Dipartimento Area Territoriale Lombardia   6300                                      Sede Territoriale di Pavia  2226        16     1   4.0  2028  96.4    Oltre l'obiettivo
+ 9:         Dipartimento Area Territoriale Lombardia   6210                                    Sede Territoriale di Cremona  2219        12     2   4.0  2188  95.3    Oltre l'obiettivo
+10:         Dipartimento Area Territoriale Lombardia   6500                                    Sede Territoriale di Brescia  1761        17     1   4.0  1529  92.7  Obiettivo raggiunto
+11:         Dipartimento Area Territoriale Lombardia   6220                                    Sede Territoriale di Mantova   590        13     1   3.0   534  96.4    Oltre l'obiettivo
+12:         Dipartimento Area Territoriale Lombardia   6410                                       Sede Territoriale di Lodi   435         8     0   2.0   407  99.3    Oltre l'obiettivo
+13:         Dipartimento Area Territoriale Lombardia   6120                                     Sede Territoriale di Binago   409        10     0   1.0   388  99.5    Oltre l'obiettivo
+14:         Dipartimento Area Territoriale Lombardia   6110                                    Sede Territoriale di Bergamo   290         7     1   9.0   211  97.6    Oltre l'obiettivo
+15:         Dipartimento Area Territoriale Lombardia   6420                                     Sede Territoriale di Milano   180        13     6  13.1   158  93.0  Obiettivo raggiunto
+16:               Dipartimento Ricerca e Innovazione   3300                                          Epidemiologia Genomica   629        17    11  14.0   621  93.7  Obiettivo raggiunto
+17:               Dipartimento Ricerca e Innovazione   3200                  Laboratorio Studi sull'ambiente ed Autenticità    79        12     7  16.6    36  88.9 Vicino all'obiettivo
+18: Dipartimento Salute, Benessere Animale, Ambiente   4130                                    Laboratori Reparto Virologia  9126        17     2   4.0  8737  92.8  Obiettivo raggiunto
+19: Dipartimento Salute, Benessere Animale, Ambiente   4320                      Diagnostica molecolare e analisi genomiche  4507        19     0   2.0  4323  95.4    Oltre l'obiettivo
+20: Dipartimento Salute, Benessere Animale, Ambiente   4410                                              Biochimica Clinica  1839        18     0   2.0  1017  97.3    Oltre l'obiettivo
+21: Dipartimento Salute, Benessere Animale, Ambiente   4330                                     Batteriologia Specializzata  1715        19     1   3.0  1643  96.2    Oltre l'obiettivo
+22: Dipartimento Salute, Benessere Animale, Ambiente   4120                 Laboratorio  di diagnostica TSE e biotecnologie   219        12     0   1.0   162  96.3    Oltre l'obiettivo
+23: Dipartimento Salute, Benessere Animale, Ambiente   4200                      Laboratori Reparto Virus Vescicolari e TSE   123        14     0   1.0   120  96.7    Oltre l'obiettivo
+24: Dipartimento Salute, Benessere Animale, Ambiente   4310 Biobanca, colture cellulari e convalida dei processi produttivi     2         1    NA    NA     0    NA   Casi insufficienti
+25:     Dipartimento Sicurezza Alimentare e Ambiente   4600                           Laboratori Reparto Controllo Alimenti   990        16     2   5.0   780  92.2  Obiettivo raggiunto
+26:     Dipartimento Sicurezza Alimentare e Ambiente   4500                           Laboratori Chimica Alimenti e Mangimi   985        18     1  21.0   791  95.8    Oltre l'obiettivo
+27:     Dipartimento Sicurezza Alimentare e Ambiente   4700                                       Laboratorio Analisi Latte   549        15     0   1.0   515  96.3    Oltre l'obiettivo
+28:     Dipartimento Sicurezza Alimentare e Ambiente   5501                     Laboratori Reparto Chimico Alimenti Bologna   220         8     2   6.0   101  78.2    Sotto l'obiettivo
+29:     Dipartimento Sicurezza Alimentare e Ambiente   4710                      Laboratorio analisi autocontrollo alimenti    28         4     3  10.4     0    NA   Casi insufficienti
+30:     Dipartimento Sicurezza Alimentare e Ambiente   4510                                Laboratorio Residui Fitosanitari     5         1    NA    NA     0    NA   Casi insufficienti
+31:     Dipartimento Sicurezza Alimentare e Ambiente   5502                      Laboratorio micotossine e tossine vegetali     2         1    NA    NA     0    NA   Casi insufficienti
+                                        dipartimento    cdc                                                        nome_cdc esami strutture   med   p90  n_es es_ok               liv_es
+                                              <char> <char>                                                          <char> <int>     <int> <num> <num> <int> <num>               <char>
+
+== LIVELLI PER DIPARTIMENTO (centri di costo che accettano)
+liv_in 
+Key: <dipartimento>
+                                       dipartimento Casi insufficienti Obiettivo raggiunto Oltre l'obiettivo Sotto l'obiettivo Vicino all'obiettivo
+                                             <char>              <int>               <int>             <int>             <int>                <int>
+1:    Dipartimento Area Territoriale Emilia Romagna                  1                   5                 1                 1                    0
+2:         Dipartimento Area Territoriale Lombardia                  0                   5                 1                 0                    3
+3:               Dipartimento Ricerca e Innovazione                  1                   0                 0                 1                    0
+4: Dipartimento Salute, Benessere Animale, Ambiente                  1                   3                 1                 0                    1
+5:     Dipartimento Sicurezza Alimentare e Ambiente                  0                   1                 0                 2                    1
+liv_inv 
+Key: <dipartimento>
+                                       dipartimento Casi insufficienti Obiettivo raggiunto Oltre l'obiettivo Sotto l'obiettivo Vicino all'obiettivo
+                                             <char>              <int>               <int>             <int>             <int>                <int>
+1:    Dipartimento Area Territoriale Emilia Romagna                  0                   2                 5                 0                    1
+2:         Dipartimento Area Territoriale Lombardia                  0                   5                 2                 1                    1
+3:               Dipartimento Ricerca e Innovazione                  2                   0                 0                 0                    0
+4: Dipartimento Salute, Benessere Animale, Ambiente                  5                   0                 0                 1                    0
+5:     Dipartimento Sicurezza Alimentare e Ambiente                  1                   0                 2                 1                    0
+liv_rdp 
+Key: <dipartimento>
+                                       dipartimento Casi insufficienti Obiettivo raggiunto Oltre l'obiettivo Sotto l'obiettivo Vicino all'obiettivo
+                                             <char>              <int>               <int>             <int>             <int>                <int>
+1:    Dipartimento Area Territoriale Emilia Romagna                  0                   4                 3                 1                    0
+2:         Dipartimento Area Territoriale Lombardia                  0                   4                 3                 1                    1
+3:               Dipartimento Ricerca e Innovazione                  2                   0                 0                 0                    0
+4: Dipartimento Salute, Benessere Animale, Ambiente                  5                   0                 0                 1                    0
+5:     Dipartimento Sicurezza Alimentare e Ambiente                  1                   0                 1                 2                    0
+liv_es
+Key: <dipartimento>
+                                       dipartimento Casi insufficienti Obiettivo raggiunto Oltre l'obiettivo Sotto l'obiettivo Vicino all'obiettivo
+                                             <char>              <int>               <int>             <int>             <int>                <int>
+1:    Dipartimento Area Territoriale Emilia Romagna                  0                   3                 4                 0                    0
+2:         Dipartimento Area Territoriale Lombardia                  0                   2                 6                 0                    0
+3:               Dipartimento Ricerca e Innovazione                  0                   1                 0                 0                    1
+4: Dipartimento Salute, Benessere Animale, Ambiente                  1                   1                 5                 0                    0
+5:     Dipartimento Sicurezza Alimentare e Ambiente                  3                   1                 2                 1                    0
+
+== SPORTELLI: laboratorio che chiude le accettazioni IN
+                                        dipartimento    cdc vinc_cdc_erogante   acc
+                                              <char> <char>            <char> <int>
+ 1: Dipartimento Salute, Benessere Animale, Ambiente   41CC              4130  1273
+ 2: Dipartimento Salute, Benessere Animale, Ambiente   42CC              4200    54
+ 3: Dipartimento Salute, Benessere Animale, Ambiente   43CC              4320    97
+ 4: Dipartimento Salute, Benessere Animale, Ambiente   43CC              4310    45
+ 5: Dipartimento Salute, Benessere Animale, Ambiente   44CC              4410    83
+ 6:     Dipartimento Sicurezza Alimentare e Ambiente   45CC              4500  2921
+ 7:     Dipartimento Sicurezza Alimentare e Ambiente   45CC              4510   358
+ 8:     Dipartimento Sicurezza Alimentare e Ambiente   46CC              4600   949
+ 9:     Dipartimento Sicurezza Alimentare e Ambiente   47CC              4700   414
+10:     Dipartimento Sicurezza Alimentare e Ambiente   550C              5501  1292
+11:     Dipartimento Sicurezza Alimentare e Ambiente   550C              5502   389
+
+scritto docs/incontro-dd/dati/numeri_dipartimenti.json

@@ -7,12 +7,12 @@
 # Gira sul server di estrazione (SI-Rshiny-psn, 10.211.1.31) dal cron di root, ogni mattina:
 #   1. container R: tautapp/monitoraggio/etl_taut.R (C4H in sola lettura, vista ute_darwin_vm01; sul PC circa 5 minuti)
 #      e tautapp/metodo-target/soglie_monitoraggio_2026.R (proposta di target, nessun accesso al database);
-#   2. spedisce i nove .rds che l'app legge a rshiny02 nella casella TAUT, in un tar con checksum: ricevi_taut.sh li
+#   2. spedisce i dieci .rds che l'app legge a rshiny02 nella casella TAUT, in un tar con checksum: ricevi_taut.sh li
 #      mette in dati/ dell'app (taut, e tauttest se c'e') e tocca restart.txt.
-# Se il passo 1 non riscrive TUTTI i nove file non si spedisce nulla: l'app resta sui dati del giorno prima (la data dei
+# Se il passo 1 non riscrive TUTTI i dieci file non si spedisce nulla: l'app resta sui dati del giorno prima (la data dei
 # dati e' nella riga di stato dell'app).
 #
-# Il lancio e' riuscito se i nove file sono stati riscritti durante QUESTO lancio (piu' recenti del segnaposto
+# Il lancio e' riuscito se i dieci file sono stati riscritti durante QUESTO lancio (piu' recenti del segnaposto
 # log/.inizio), non dal codice di uscita: con l'app-coge "docker compose run" e' rimasto appeso una volta dopo la fine del
 # container. Per lo stesso motivo il comando ha "< /dev/null" e un tetto di 60 minuti (poi SIGTERM, e SIGKILL dopo 60 s).
 #
@@ -35,14 +35,14 @@ flock -n 9 || { echo "$(date '+%F %T') un'altra esecuzione e' ancora in corso: e
 LOG="log/lancio_$(date +%Y%m%d_%H%M).txt"
 DIR_DATI="$BASE/codice/tautapp/monitoraggio/dati"
 DIR_SOGLIE="$BASE/codice/tautapp/metodo-target/dati"
-# i nove file che l'app legge (global.R); l'ETL ne scrive altri (taut_accettazioni.rds, taut_esami.rds) che restano qui
+# i dieci file che l'app legge (global.R); l'ETL ne scrive altri (taut_accettazioni.rds, taut_esami.rds) che restano qui
 FILE_DATI="taut_meta.rds taut_anagrafica_cdc.rds taut_accettazioni_perimetro.rds taut_esami_ricevuti.rds taut_volumi_erogante.rds taut_esami_sportello.rds"
-FILE_SOGLIE="taut_soglie_accettazioni_2026.rds taut_soglie_esami_eseguiti_2026.rds taut_soglie_meta_2026.rds"
+FILE_SOGLIE="taut_soglie_accettazioni_2026.rds taut_soglie_esami_eseguiti_2026.rds taut_soglie_meta_2026.rds taut_data_prevista.rds"
 
-# comando dentro il container: credenziali C4H_* -> TAUT_PG_*, poi ETL e soglie
+# comando dentro il container: credenziali C4H_* -> TAUT_PG_*, poi ETL, soglie e data prevista
 CMD='[ -n "$C4H_HOST" ] && [ -n "$C4H_PASSWORD" ] || { echo "ERRORE: credenziali C4H mancanti nel .env (righe C4H_*)"; exit 2; }
 export TAUT_PG_HOST="$C4H_HOST" TAUT_PG_PORT="${C4H_PORT:-5432}" TAUT_PG_DB="$C4H_DBNAME" TAUT_PG_USER="$C4H_USER" TAUT_PG_PASSWORD="$C4H_PASSWORD"
-Rscript tautapp/monitoraggio/etl_taut.R && Rscript tautapp/metodo-target/soglie_monitoraggio_2026.R'
+Rscript tautapp/monitoraggio/etl_taut.R && Rscript tautapp/metodo-target/soglie_monitoraggio_2026.R && Rscript tautapp/metodo-target/data_prevista.R'
 
 STATO=ERRORE
 RC=-
@@ -59,7 +59,7 @@ RC=-
     for f in $FILE_DATI; do [ "$DIR_DATI/$f" -nt "$BASE/log/.inizio" ] || vecchi="$vecchi $f"; done
     for f in $FILE_SOGLIE; do [ "$DIR_SOGLIE/$f" -nt "$BASE/log/.inizio" ] || vecchi="$vecchi $f"; done
     if [ -z "$vecchi" ]; then
-      [ "$RC" != 0 ] && echo "ATTENZIONE: il comando docker non e' terminato da solo (codice $RC), ma i nove file erano gia' stati scritti: si spedisce"
+      [ "$RC" != 0 ] && echo "ATTENZIONE: il comando docker non e' terminato da solo (codice $RC), ma i dieci file erano gia' stati scritti: si spedisce"
       ts=$(date +%Y%m%d_%H%M%S); pk="taut_${ts}.tar.gz"
       tmp=$(mktemp -d /tmp/taut_invio.XXXXXX)
       mkdir "$tmp/f"

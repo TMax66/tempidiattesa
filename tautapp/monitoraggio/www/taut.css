@@ -116,3 +116,11 @@ table.dataTable.no-footer { border-bottom: 0 !important; }
 .pill { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
 .pill.Buono { background: #2a9d8f; } .pill.Attenzione { background: #e0a800; } .pill.Critico { background: #c0504d; }
 .pill.nd { background: #b9c2cd; }
+
+/* Tabelle aggregate cliccabili: dettaglio in una finestra (03/12/2026) */
+table.cliccabile tbody tr { cursor: pointer; }
+table.cliccabile tbody tr:hover > td { background-color: #eef2fb !important; }
+.card-footer.suggerimento { font-size: .85rem; color: #5b6475; }
+.modal-xl { max-width: 95vw; }
+.dettaglio-sotto { width: auto; font-size: .85rem; margin-bottom: 1rem; }
+.dettaglio-sotto td:not(:first-child):not(:nth-child(2)) { text-align: right; }

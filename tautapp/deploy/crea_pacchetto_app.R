@@ -6,7 +6,7 @@
 #         Modello: BUDGET/app/strumenti/prepara_pacchetto.R e
 #         PRISMA/deploy/crea_pacchetto.R.
 # INPUT:  tautapp/monitoraggio/{global.R, ui.R, server.R, R/, www/}
-#         con --con-dati anche i nove .rds che l'app legge
+#         con --con-dati anche i dieci .rds che l'app legge
 #         (tautapp/monitoraggio/dati/ e tautapp/metodo-target/dati/)
 # OUTPUT: tautapp/deploy/pacchetto/taut/ (esclusa da git)
 # USO:    dalla radice del repository (tempidiattesa):
@@ -46,7 +46,8 @@ for (f in CODICE) copia(file.path(APP, f), file.path(OUT, f))
 # --- dati (solo prima installazione) -------------------------------------------
 FILE_DATI <- c("taut_meta.rds", "taut_anagrafica_cdc.rds", "taut_accettazioni_perimetro.rds",
                "taut_esami_ricevuti.rds", "taut_volumi_erogante.rds", "taut_esami_sportello.rds")
-FILE_SOGLIE <- c("taut_soglie_accettazioni_2026.rds", "taut_soglie_esami_eseguiti_2026.rds", "taut_soglie_meta_2026.rds")
+FILE_SOGLIE <- c("taut_soglie_accettazioni_2026.rds", "taut_soglie_esami_eseguiti_2026.rds", "taut_soglie_meta_2026.rds",
+                 "taut_data_prevista.rds")
 if (CON_DATI) {
   for (f in FILE_DATI) copia(file.path(APP, "dati", f), file.path(OUT, "dati", f))
   for (f in FILE_SOGLIE) copia(here::here("tautapp", "metodo-target", "dati", f), file.path(OUT, "dati", f))

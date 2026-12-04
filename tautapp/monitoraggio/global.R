@@ -81,6 +81,29 @@ if (HA_SOGLIE) {
 }
 MIN_CASI_LIVELLO <- 30   # sotto: "casi insufficienti" (decisione dell'utente)
 
+# --- Data prevista del Rapporto di Prova (richiesta del 29/11/2026) -----
+# Simulazione di quello che l'utente si sentirebbe dire alla consegna e,
+# dopo, alla programmazione, confrontato con quello che è successo.
+# Calcolata da tautapp/metodo-target/data_prevista.R (dopo l'ETL), con
+# riferimenti stimati sui mesi precedenti. Senza il file la pagina non c'è.
+# Cartella: dati/ sul server, ../metodo-target/dati sul PC.
+FILE_PREVISTA <- "taut_data_prevista.rds"
+CARTELLA_PREVISTA <- Find(function(d) file.exists(file.path(d, FILE_PREVISTA)),
+                          c("dati", file.path("..", "metodo-target", "dati")))
+HA_PREVISTA <- !is.null(CARTELLA_PREVISTA)
+COLONNE_PREVISTA <- c("data_rdp", "esami", "attesi_consegna", "data_prevista_consegna", "esame_data_consegna",
+                      "scarto_consegna", "attesi_prog", "data_prevista_prog", "esame_data_prog",
+                      "comunicazione_prog", "scarto_prog")
+if (HA_PREVISTA) {
+  local({
+    dp <- readRDS(file.path(CARTELLA_PREVISTA, FILE_PREVISTA))
+    p <- as.data.table(dp$accettazioni)
+    i <- match(acc$chiave, p$chiave)
+    for (col in COLONNE_PREVISTA) set(acc, j = col, value = p[[col]][i])
+    PREVISTA_META <<- dp$meta
+  })
+}
+
 LIVELLI <- c(
   "Dipartimento" = "dipartimento",
   "Struttura complessa" = "struttura_complessa",
@@ -129,6 +152,15 @@ local({
 # Codici accettanti che corrispondono a una selezione di laboratori
 accettanti_di <- function(cdc) unique(c(cdc, unname(SPORTELLO_DI[intersect(cdc, names(SPORTELLO_DI))])))
 
+# Date dei tratti, per il dettaglio delle tabelle (03/12/2026). Scritte
+# dall'ETL dal 03/12: con file più vecchi le colonne restano vuote.
+COLONNE_DATE <- c("data_acc", "data_rdp", "out_ultimo_invio", "out_fine_esterni",
+                  "vinc_data_programmazione", "vinc_data_invio", "vinc_data_carico",
+                  "vinc_inizio_analisi", "vinc_fine_analisi")
+for (col in setdiff(COLONNE_DATE, names(acc))) set(acc, j = col, value = as.Date(NA))
+for (col in setdiff(c("data_programmazione", "data_invio", "data_carico", "inizio_analisi", "fine_analisi", "data_rdp"),
+                    names(ricevuti))) set(ricevuti, j = col, value = as.Date(NA))
+
 # L'app usa solo queste colonne: tenere le altre in memoria rallenta
 # ogni selezione (le tabelle vengono copiate a ogni filtro).
 COLONNE_APP <- c(
@@ -139,7 +171,9 @@ COLONNE_APP <- c(
   "vinc_gl_pre", "vinc_gl_tecnica", "vinc_gl_post",
   "vinc_gl_acc_programmazione", "vinc_gl_prog_inizio", "vinc_gl_prog_invio", "vinc_prog_dopo_invio",
   "vinc_gl_acc_invio", "vinc_gl_invio_carico", "vinc_gl_carico_inizio",
-  "gl_fine_esterni_rdp", "soglia_attesa", "soglia_interni", "gl_invio"
+  "gl_fine_esterni_rdp", "soglia_attesa", "soglia_interni", "gl_invio",
+  COLONNE_DATE,
+  if (HA_PREVISTA) COLONNE_PREVISTA
 )
 acc <- acc[, ..COLONNE_APP]
 invisible(gc())

@@ -48,6 +48,7 @@ for (f in c("Dockerfile", "docker-compose.yml", "env.esempio")) copia_lf(file.pa
 SCRIPT <- c(file.path("tautapp", "monitoraggio", "etl_taut.R"),
             file.path("tautapp", "monitoraggio", "R", "taut_funzioni.R"),
             file.path("tautapp", "metodo-target", "soglie_monitoraggio_2026.R"),
+            file.path("tautapp", "metodo-target", "data_prevista.R"),
             file.path("tautapp", "routine_server", "lancia_taut.sh"))
 dir.create(CODICE, showWarnings = FALSE)
 invisible(file.create(file.path(CODICE, ".here")))   # segna la radice del progetto per here::here()

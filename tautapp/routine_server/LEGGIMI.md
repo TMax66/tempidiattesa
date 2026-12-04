@@ -26,20 +26,23 @@ correzioni. Le procedure generali (PuTTY, FileZilla, permessi, cron, Docker) son
    │ ogni mattina alle 05:30 UTC il cron      │               │ ogni 5 minuti il cron lancia             │
    │ lancia un container con R che:           │   scp         │ ricevi_taut.sh, che:                     │
    │  1. estrae da C4H (etl_taut.R)           │ ────────────▶ │  1. controlla il pacchetto arrivato      │
-   │  2. calcola le soglie proposte           │  pacchetto    │  2. sostituisce i nove file di dati/     │
-   │     (soglie_monitoraggio_2026.R)         │  .tar.gz      │     in taut/ (e tauttest/ se c'è)        │
-   │  3. spedisce i nove .rds dell'app        │               │  3. tocca restart.txt                    │
+   │  2. calcola le soglie proposte           │  pacchetto    │  2. sostituisce i dieci file di dati/    │
+   │     (soglie_monitoraggio_2026.R) e la    │  .tar.gz      │     in taut/ (e tauttest/ se c'è)        │
+   │     data prevista (data_prevista.R)      │               │                                          │
+   │  3. spedisce i dieci .rds dell'app       │               │  3. tocca restart.txt                    │
    └──────────────────────────────────────────┘               └──────────────────────────────────────────┘
      /media/dati/ivf/docker/taut-monitoraggio                  casella /home/izsleronsite/rds/TAUT
 ```
 
 - **L'app non interroga mai il database**: legge solo `dati/`. C4H lo legge la routine, in sola lettura (vista
   `ute_darwin_vm01` e tabella `ute_treenode_cdc_vm03`).
-- **I nove file consegnati**:
+- **I dieci file consegnati**:
   - da `etl_taut.R`: `taut_meta`, `taut_anagrafica_cdc`, `taut_accettazioni_perimetro`, `taut_esami_ricevuti`,
     `taut_volumi_erogante`, `taut_esami_sportello`;
   - da `soglie_monitoraggio_2026.R`: `taut_soglie_accettazioni_2026`, `taut_soglie_esami_eseguiti_2026`,
-    `taut_soglie_meta_2026`.
+    `taut_soglie_meta_2026`;
+  - da `data_prevista.R` (simulazione della data prevista del Rapporto di Prova, pagina "Data prevista"):
+    `taut_data_prevista`.
 
   Sul server le soglie stanno in `dati/` con il resto. `global.R` le cerca prima lì e poi in `../metodo-target/dati`,
   che è la cartella del PC.
@@ -47,7 +50,7 @@ correzioni. Le procedure generali (PuTTY, FileZilla, permessi, cron, Docker) son
   - Prima partono PRISMA (03:00 UTC), i controlli del datamart (04:30) e l'app-coge (05:00).
   - L'app-coge legge lo stesso C4H in circa un minuto, quindi le due routine non si sovrappongono.
 - **Se qualcosa va storto non si spedisce nulla**: l'app resta sui dati del giorno prima.
-  - Il lancio è riuscito solo se **tutti e nove** i file sono stati riscritti durante quel lancio.
+  - Il lancio è riuscito solo se **tutti e dieci** i file sono stati riscritti durante quel lancio.
   - Se l'ETL va ma le soglie no, non si spedisce: dati nuovi con soglie vecchie lascerebbero senza soglia le
     accettazioni nuove.
 - **Simulazione e altri script** (`benchmark_taut.R`, `previsione/confronto_target.R`, `riferimenti_target.R`)
@@ -232,7 +235,7 @@ ls -l /media/dati/ivf/docker/invisiblefarm-shiny-t/shiny_app/tauttest/dati/
 ```
 
 - Nel registro deve comparire `OK taut_...: dati/ aggiornata e app riavviata in: tauttest`.
-- I nove file devono avere l'ora di adesso e lo stesso proprietario di prima.
+- I dieci file devono avere l'ora di adesso e lo stesso proprietario di prima.
 - Nel browser, su `https://rshiny.izsler.it/tauttest/`, la riga di stato deve mostrare la data dei dati di oggi o di
   ieri.
 
@@ -340,6 +343,6 @@ cambiarlo va deciso con la Direzione su quale anno stimare le soglie. Il cambio 
 | `crea_pacchetto_routine.R` | PC, `tautapp/routine_server/` | prepara il pacchetto (parte A) |
 | `Dockerfile`, `docker-compose.yml`, `env.esempio` | radice di `taut-monitoraggio/` | immagine `taut/monitoraggio:1` (R 4.4, client PostgreSQL, DBI, RPostgreSQL, data.table, here), contenitore, modello del `.env` |
 | `codice/` | montata in `/app` | stessa struttura del progetto: `.here`, `tautapp/monitoraggio/` (`etl_taut.R`, `R/taut_funzioni.R`, `dati/`), `tautapp/metodo-target/` (script delle soglie, `dati/`), `tautapp/routine_server/lancia_taut.sh` |
-| `lancia_taut.sh` | `codice/tautapp/routine_server/`, cron 05:30 UTC | avvia il container, controlla i nove file, li spedisce; scrive `log/` (60 giorni) |
-| `ricevi_taut.sh` | rshiny02, `/root/scripts/`, cron ogni 5 minuti | controlla il pacchetto, sostituisce i nove file in `taut/dati/` e `tauttest/dati/`, tocca `restart.txt` |
+| `lancia_taut.sh` | `codice/tautapp/routine_server/`, cron 05:30 UTC | avvia il container, controlla i dieci file, li spedisce; scrive `log/` (60 giorni) |
+| `ricevi_taut.sh` | rshiny02, `/root/scripts/`, cron ogni 5 minuti | controlla il pacchetto, sostituisce i dieci file in `taut/dati/` e `tauttest/dati/`, tocca `restart.txt` |
 | `/var/log/taut_ricezione.log`, `/home/izsleronsite/rds/TAUT/errori/` | rshiny02 | registro del ricevitore e pacchetti rifiutati |
